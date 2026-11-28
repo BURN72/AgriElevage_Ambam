@@ -1,4 +1,5 @@
 """Tâche S1-02 : profils acheteur et vendeur."""
+
 import pytest
 
 from apps.common.choices import SellerStatus

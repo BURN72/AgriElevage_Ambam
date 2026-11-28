@@ -1,4 +1,5 @@
 """Routes des profils (préfixe /api/v1/)."""
+
 from django.urls import path
 
 from .views import MeView, SellerMeView, SellerPublicView

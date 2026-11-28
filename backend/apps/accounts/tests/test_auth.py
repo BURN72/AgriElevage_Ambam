@@ -1,4 +1,5 @@
 """Tâche S1-01 : inscription, connexion, jetons JWT, déconnexion."""
+
 import pytest
 from django.contrib.auth import get_user_model
 

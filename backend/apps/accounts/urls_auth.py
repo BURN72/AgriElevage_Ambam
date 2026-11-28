@@ -1,4 +1,5 @@
 """Routes d'authentification (préfixe /api/v1/auth/)."""
+
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 

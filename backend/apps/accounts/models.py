@@ -2,6 +2,7 @@
 
 Références : docs/03-architecture.md (modèle de données), docs/01-cahier-des-charges.md.
 """
+
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
@@ -112,4 +113,3 @@ class SellerProfile(models.Model):
     @property
     def is_approved(self) -> bool:
         return self.status == SellerStatus.APPROVED
-

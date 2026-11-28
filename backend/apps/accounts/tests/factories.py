@@ -1,4 +1,5 @@
 """Fabriques de données de test (factory_boy)."""
+
 import factory
 
 from apps.accounts.models import SellerProfile, User

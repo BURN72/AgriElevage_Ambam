@@ -1,4 +1,5 @@
 """Vues des comptes : elles restent fines, la logique métier est dans services.py."""
+
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -57,13 +58,14 @@ class RefreshView(TokenRefreshView):
 class LogoutView(APIView):
     """POST /auth/logout/ — Invalider le jeton de rafraîchissement (connecté)."""
 
+    @extend_schema(request=LogoutSerializer, responses={204: None})
     def post(self, request):
         serializer = LogoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
             RefreshToken(serializer.validated_data["refresh"]).blacklist()
         except Exception:  # jeton déjà invalide ou expiré
-            raise ValidationError({"refresh": ["Jeton invalide ou déjà expiré."]})
+            raise ValidationError({"refresh": ["Jeton invalide ou déjà expiré."]}) from None
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -92,7 +94,7 @@ class SellerMeView(generics.RetrieveUpdateAPIView):
         try:
             return self.request.user.seller_profile
         except SellerProfile.DoesNotExist:
-            raise NotFound({"profile": ["Aucun profil vendeur n'est associé à ce compte."]})
+            raise NotFound("Aucun profil vendeur n'est associé à ce compte.") from None
 
 
 @extend_schema(tags=["Profils"])

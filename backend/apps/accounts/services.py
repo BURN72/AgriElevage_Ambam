@@ -1,4 +1,5 @@
 """Logique métier des comptes (vues fines : toute la logique est ici)."""
+
 import re
 
 from django.db import transaction
@@ -12,9 +13,7 @@ from .models import SellerProfile, User
 # Format accepté : 6XXXXXXXX (local), 06XXXXXXXX ou +2376XXXXXXXX
 _PHONE_RE = re.compile(r"^(?:\+237|00237|0)?([2-9]\d{8})$")
 
-PHONE_FORMAT_ERROR = _(
-    "Numéro invalide. Exemples acceptés : 650000000, 0650000000, +237650000000."
-)
+PHONE_FORMAT_ERROR = _("Numéro invalide. Exemples acceptés : 650000000, 0650000000, +237650000000.")
 
 
 def normalize_phone(raw: str) -> str:

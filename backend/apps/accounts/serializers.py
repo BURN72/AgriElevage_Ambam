@@ -1,4 +1,5 @@
 """Sérialiseurs des comptes : inscription, connexion, profils."""
+
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -93,7 +94,16 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "phone", "email", "first_name", "last_name", "full_name", "role", "date_joined")
+        fields = (
+            "id",
+            "phone",
+            "email",
+            "first_name",
+            "last_name",
+            "full_name",
+            "role",
+            "date_joined",
+        )
         read_only_fields = ("id", "phone", "role", "date_joined")
 
 
