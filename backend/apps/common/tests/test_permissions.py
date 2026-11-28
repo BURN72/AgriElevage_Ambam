@@ -1,4 +1,5 @@
 """Tâche S1-03 : permissions par rôle (testées unitairement)."""
+
 from types import SimpleNamespace
 
 import pytest

@@ -3,6 +3,7 @@
 Les choix sont centralisés ici pour éviter les imports circulaires entre
 ``accounts`` et les permissions de ``common``.
 """
+
 from django.db import models
 
 

@@ -2,6 +2,7 @@
 
 Toutes ces permissions sont testées : voir ``apps/common/tests/test_permissions.py``.
 """
+
 from rest_framework.permissions import BasePermission
 
 from .choices import Role

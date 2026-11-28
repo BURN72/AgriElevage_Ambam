@@ -6,6 +6,7 @@ Toute réponse d'erreur a la forme :
 
 Voir docs/03-architecture.md, section « Format d'erreur uniforme ».
 """
+
 from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.response import Response
@@ -13,7 +14,9 @@ from rest_framework.views import exception_handler
 
 DEFAULT_MESSAGES = {
     status.HTTP_400_BAD_REQUEST: _("Les données envoyées sont invalides."),
-    status.HTTP_401_UNAUTHORIZED: _("Authentification requise. Vos jetons sont expirés ou invalides."),
+    status.HTTP_401_UNAUTHORIZED: _(
+        "Authentification requise. Vos jetons sont expirés ou invalides."
+    ),
     status.HTTP_403_FORBIDDEN: _("Vous n'avez pas les droits nécessaires pour cette action."),
     status.HTTP_404_NOT_FOUND: _("La ressource demandée est introuvable."),
     status.HTTP_405_METHOD_NOT_ALLOWED: _("Méthode non autorisée pour cette ressource."),

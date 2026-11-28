@@ -1,4 +1,5 @@
 """Pagination de l'API : 20 éléments par page par défaut (docs/03-architecture.md)."""
+
 from rest_framework.pagination import PageNumberPagination
 
 
