@@ -3,6 +3,7 @@
 Les variables d'environnement sont lues dans ``backend/.env`` (jamais commité),
 voir ``backend/.env.example``.
 """
+
 from datetime import timedelta
 from pathlib import Path
 
@@ -14,7 +15,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = config("SECRET_KEY", default="changez-moi-en-developpement")
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config(
-    "ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=lambda v: [h.strip() for h in v.split(",") if h.strip()]
+    "ALLOWED_HOSTS",
+    default="localhost,127.0.0.1",
+    cast=lambda v: [h.strip() for h in v.split(",") if h.strip()],
 )
 
 INSTALLED_APPS = [
@@ -156,6 +159,14 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": "/api/v1",
+    # Noms stables des énumérations pour le front (évite Role73fEnum, etc.)
+    "ENUM_NAME_OVERRIDES": {
+        "RoleEnum": "apps.common.choices.Role",
+        "SellerStatusEnum": "apps.common.choices.SellerStatus",
+        "SellerTypeEnum": "apps.common.choices.SellerType",
+        "CategoryTypeEnum": "apps.catalog.models.Category.Type",
+        "ProductUnitEnum": "apps.catalog.models.Product.Unit",
+    },
 }
 
 LOGGING = {

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Point d'entrée de la ligne de commande Django."""
+
 import os
 import sys
 

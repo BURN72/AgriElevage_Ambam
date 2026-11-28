@@ -21,6 +21,7 @@ db.sqlite3-journal
 *.sqlite3
 staticfiles/
 media/
+test_media/
 local_settings.py
 
 # ===== Node / Vite / React =====

@@ -1,4 +1,5 @@
 """Fixtures partagées de la suite de tests."""
+
 import pytest
 from rest_framework.test import APIClient
 

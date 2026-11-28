@@ -1,4 +1,5 @@
 """Environnement de production (Render)."""
+
 from .base import *  # noqa: F403
 
 DEBUG = False
