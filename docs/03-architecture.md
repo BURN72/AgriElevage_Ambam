@@ -80,7 +80,7 @@ erDiagram
 | **Payment** | commande, prestataire, opérateur (`mtn`, `orange`), téléphone payeur, montant, commission, statut (`pending`, `success`, `failed`, `refunded`), référence externe, charge utile brute |
 | **Delivery** | commande, zone, frais, adresse, statut, date estimée |
 | **Review** | commande, acheteur, vendeur, note (1 à 5), commentaire, date |
-| **Notification** | utilisateur, canal (`in_app`, `sms`, `whatsapp`), type, message, lue, date d'envoi |
+| **Notification** | utilisateur, canal (`in_app`, `sms`), type, message, lue, date d'envoi |
 | **Report** | auteur, produit ou vendeur concerné, motif, statut (`open`, `resolved`), résolution |
 | **AuditLog** | auteur, action, cible, détails, date |
 | **MarketPrice** (optionnel) | produit de référence, prix moyen, localité, date |
@@ -91,6 +91,8 @@ erDiagram
 - Le prix unitaire est **copié dans la ligne de commande** pour conserver l'historique.
 - Le stock est **décrémenté dans une transaction atomique** à la création de la commande, et restitué en cas d'annulation ou d'expiration du paiement.
 - Les paiements sont **idempotents** : une même notification du prestataire ne doit pas être traitée deux fois.
+
+Le détail des classes (attributs, méthodes, énumérations) est dans [diagrammes/diagramme-de-classes.md](diagrammes/diagramme-de-classes.md) ; les cas d'utilisation sont dans [diagrammes/diagramme-de-cas-d-utilisation.md](diagrammes/diagramme-de-cas-d-utilisation.md).
 
 ## 4. Cycle de vie d'une commande
 
@@ -296,7 +298,6 @@ AgriElevage_Ambam/
 ├── AGENTS.md
 ├── .cursorrules
 ├── LICENSE
-├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
 ├── .github/
@@ -308,6 +309,10 @@ AgriElevage_Ambam/
 │   ├── 03-architecture.md
 │   ├── 04-requirements.md
 │   ├── 05-repartition-des-taches.md
+│   ├── 06-registre-des-decisions.md
+│   ├── 07-etude-de-marche.md
+│   ├── diagrammes/        # classes et cas d'utilisation (png, svg, sources)
+│   ├── word/              # versions Word des documents principaux
 │   ├── design/            # charte graphique, maquettes
 │   ├── tests/             # plan de tests, cas de test, rapports
 │   ├── recettes/          # PV de recette par sprint
@@ -319,9 +324,11 @@ AgriElevage_Ambam/
 │   ├── apps/
 │   │   ├── accounts/  catalog/  orders/  payments/  deliveries/
 │   │   └── reviews/  notifications/  dashboard/  moderation/  common/
+│   ├── .env.example
 │   ├── requirements.txt
 │   └── requirements-dev.txt
 └── frontend/
+    ├── .env.example
     ├── public/
     ├── src/
     │   ├── api/           # client Axios, appels par domaine

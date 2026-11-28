@@ -79,7 +79,7 @@ npm run build
 docker compose up -d
 ```
 
-Configuration : copier `.env.example` vers `.env` (jamais commité).
+Configuration : dans `backend/` et dans `frontend/`, copier `.env.example` vers `.env` (jamais commité).
 
 ## 6. Conventions de code
 

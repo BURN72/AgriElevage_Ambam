@@ -20,7 +20,7 @@ Chaque application contient : `models.py`, `serializers.py`, `views.py`, `urls.p
 python -m venv venv
 source venv/bin/activate        # Windows : venv\Scripts\activate
 pip install -r requirements-dev.txt
-cp ../.env.example ../.env      # puis renseigner les variables
+cp .env.example .env            # puis renseigner les variables (SECRET_KEY au minimum)
 python manage.py migrate
 python manage.py runserver
 ```

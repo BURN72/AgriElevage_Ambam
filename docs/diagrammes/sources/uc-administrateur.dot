@@ -1,0 +1,30 @@
+digraph G {
+rankdir=LR; splines=true; nodesep=0.3; ranksep=2.2; newrank=true; bgcolor="white";
+labelloc=t; label="Cas d'utilisation : administrateur"; fontsize=18; fontname="Helvetica-Bold";
+node [fontname="Helvetica"]; edge [fontname="Helvetica", fontsize=10];
+ad [shape=none, imagescale=true, width=0.55, height=0.85, fixedsize=true, image="acteur.png", label="", xlabel="Administrateur", fontsize=13];
+pay [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#5A5A5A", penwidth=1.6, fontsize=12, margin="0.25,0.15", label=<«system»<BR/><B>CamPay (Mobile Money)</B>>];
+sms [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#5A5A5A", penwidth=1.6, fontsize=12, margin="0.25,0.15", label=<«system»<BR/><B>Service SMS Orange</B>>];
+subgraph cluster_sys { label="Système AgriElevage Ambam"; fontsize=14; style="rounded"; color="#1F5C3A"; penwidth=2;
+u1 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Se connecter"];
+u2 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Valider, rejeter ou\nsuspendre un vendeur"];
+u3 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Masquer ou rétablir\nune annonce"];
+u4 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Traiter et clôturer\nun signalement"];
+u5 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Déclencher un remboursement"];
+u6 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Enregistrer l'action\ndans le journal d'audit"];
+u7 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Consulter le journal d'audit"];
+}
+{rank=same; u1 u2 u3 u4 u5 u6 u7;}
+ad -> u1 [dir=none, color="#444444"];
+ad -> u2 [dir=none, color="#444444"];
+ad -> u3 [dir=none, color="#444444"];
+ad -> u4 [dir=none, color="#444444"];
+ad -> u5 [dir=none, color="#444444"];
+ad -> u7 [dir=none, color="#444444"];
+u5 -> pay [dir=none, color="#444444"];
+u2 -> sms [dir=none, color="#444444"];
+u2 -> u6 [style=dashed, label="«include»", arrowhead=open, constraint=false];
+u3 -> u6 [style=dashed, label="«include»", arrowhead=open, constraint=false];
+u5 -> u6 [style=dashed, label="«include»", arrowhead=open, constraint=false];
+u4 -> u6 [style=dashed, label="«include»", arrowhead=open, constraint=false];
+}

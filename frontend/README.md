@@ -25,6 +25,6 @@ npm run dev        # http://localhost:5173
 npm test
 ```
 
-La variable `VITE_API_URL` (voir `../.env.example`) pointe vers l'API.
+La variable `VITE_API_URL` (voir `.env.example` : `cp .env.example .env`) pointe vers l'API.
 
 Les dépendances de `package.json` sont un point de départ : les versions sont à confirmer lors de l'initialisation (ajouter ESLint et Prettier à ce moment).

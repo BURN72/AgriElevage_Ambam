@@ -77,7 +77,7 @@ Ce document liste les exigences fonctionnelles et non fonctionnelles de la plate
 |----|----------|:--------:|
 | EF-33 | L'acheteur paie par Mobile Money (MTN MoMo, Orange Money) via CamPay | M |
 | EF-34 | L'acheteur peut choisir le paiement à la livraison, confirmé par le vendeur | M |
-| EF-35 | Les confirmations de paiement du prestataire sont reçues par webhook, avec vérification de signature et traitement idempotent | M |
+| EF-35 | Les confirmations de paiement du prestataire sont reçues par webhook, avec revérification du statut auprès du prestataire et traitement idempotent | M |
 | EF-36 | Les paiements échoués ou expirés sont gérés (statut, nouvelle tentative, restitution du stock) | M |
 | EF-37 | L'administrateur peut déclencher un remboursement | S |
 | EF-38 | La commission de la plateforme est calculée et enregistrée pour chaque commande (taux à définir) | S |

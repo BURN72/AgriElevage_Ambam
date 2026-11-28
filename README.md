@@ -28,6 +28,9 @@ Les petits producteurs et éleveurs d'Ambam subissent des prix imposés par les 
 | [Tâches individuelles](docs/taches/README.md) | Un fichier par membre (front-end et back-end) |
 | [Registre des décisions](docs/06-registre-des-decisions.md) | Choix validés, sources et points restant à confirmer |
 | [Concurrents vérifiés](docs/07-etude-de-marche.md) | Concurrents au Cameroun et différenciation |
+| [Diagramme de classes](docs/diagrammes/diagramme-de-classes.md) | Modèle de données détaillé |
+| [Cas d'utilisation](docs/diagrammes/diagramme-de-cas-d-utilisation.md) | Acteurs et cas d'utilisation (3 diagrammes) |
+| [Versions Word](docs/word/) | Cahier des charges, stack, architecture, répartition, diagrammes |
 | [Guide de contribution](CONTRIBUTING.md) | Branche personnelle par membre, commits, Pull Requests, Definition of Done |
 | [AGENTS.md](AGENTS.md) et [.cursorrules](.cursorrules) | Instructions pour les agents IA (Cursor, Claude Code, etc.) |
 
@@ -65,7 +68,6 @@ AgriElevage_Ambam/
 ├── frontend/       # Application React (PWA)
 ├── docs/           # Documentation, maquettes, tests, recettes, tâches
 ├── .github/        # CI et modèle de Pull Request
-├── .env.example
 ├── docker-compose.yml
 ├── AGENTS.md       # instructions pour les agents IA
 ├── .cursorrules    # règles pour Cursor
@@ -79,7 +81,6 @@ AgriElevage_Ambam/
 ```bash
 git clone https://github.com/BURN72/AgriElevage_Ambam.git
 cd AgriElevage_Ambam
-cp .env.example .env            # renseigner les variables
 docker compose up -d            # base PostgreSQL locale (optionnel)
 ```
 

@@ -279,6 +279,8 @@ Le projet est accepté lorsque :
 - [taches/README.md](taches/README.md)
 - [06-registre-des-decisions.md](06-registre-des-decisions.md)
 - [07-etude-de-marche.md](07-etude-de-marche.md)
+- [diagrammes/diagramme-de-classes.md](diagrammes/diagramme-de-classes.md)
+- [diagrammes/diagramme-de-cas-d-utilisation.md](diagrammes/diagramme-de-cas-d-utilisation.md)
 
 ## 13. Propriété intellectuelle
 
