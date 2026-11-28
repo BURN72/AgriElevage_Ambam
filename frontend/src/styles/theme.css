@@ -1,0 +1,48 @@
+/*
+ * AgriElevage Ambam - design tokens (S0-09).
+ * Tailwind CSS 4: tokens declared in @theme become utilities
+ * (bg-primary, text-ink, border-line-strong, rounded-card, ...).
+ * Source of truth for the rules: docs/design/charte-graphique.md
+ */
+@theme {
+  /* Brand: field green */
+  --color-primary-50: #e8f5e9;
+  --color-primary-100: #c8e6c9;
+  --color-primary-500: #43a047;
+  --color-primary: #2e7d32; /* 5.13:1 on white */
+  --color-primary-dark: #1b5e20; /* 7.87:1 on white */
+
+  /* Accent: earth / harvest */
+  --color-accent-50: #fffbeb;
+  --color-accent: #b45309; /* 5.02:1 on white */
+  --color-accent-dark: #92400e;
+
+  /* Surfaces and text */
+  --color-surface: #ffffff;
+  --color-canvas: #faf7f0;
+  --color-ink: #1f2937; /* 13.72:1 on canvas */
+  --color-ink-muted: #4b5563; /* 7.06:1 on canvas */
+  --color-line: #d1d5db; /* decorative separators only */
+  --color-line-strong: #6b7280; /* borders of form fields (>= 3:1) */
+
+  /* Feedback */
+  --color-success: #2e7d32;
+  --color-danger: #b91c1c; /* 6.47:1 on white */
+  --color-danger-50: #fef2f2;
+  --color-warning: #92400e;
+  --color-warning-50: #fffbeb;
+  --color-info: #1d4ed8; /* 6.70:1 on white */
+  --color-info-50: #eff6ff;
+
+  /* Typography: system fonts only (no download on slow connections) */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+
+  /* Shape and elevation */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.12);
+
+  /* Touch targets (ENF-15: 44 px minimum) */
+  --spacing-touch: 2.75rem;
+}
