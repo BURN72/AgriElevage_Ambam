@@ -1,4 +1,5 @@
 """Tâche S1-05 : recherche, filtres et tri du catalogue."""
+
 import pytest
 
 from .factories import CategoryFactory, ProductFactory, SellerProfileFactory

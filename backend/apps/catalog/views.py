@@ -1,6 +1,7 @@
 """Vues du catalogue (vues fines ; logique métier dans services.py)."""
+
 from django.db.models import Q
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, parsers, status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
@@ -114,12 +115,15 @@ class ProductImagesView(APIView):
         try:
             product = Product.objects.get(pk=self.kwargs["pk"])
         except Product.DoesNotExist:
-            raise NotFound()
+            raise NotFound() from None
         if product.seller.user != self.request.user:
             raise PermissionDenied("Vous ne pouvez modifier que vos propres produits.")
         return product
 
-    @extend_schema(request=ProductImageCreateSerializer, responses={201: ProductImageSerializer})
+    @extend_schema(
+        request=ProductImageCreateSerializer,
+        responses={201: ProductImageSerializer},
+    )
     def post(self, request, pk):
         """POST /products/{id}/images/ — ajouter une photo."""
         product = self._owned_product()
@@ -133,7 +137,15 @@ class ProductImagesView(APIView):
         return Response(ProductImageSerializer(image).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
-        parameters=[{"name": "image", "in": "query", "required": True, "schema": {"type": "integer"}}]
+        parameters=[
+            OpenApiParameter(
+                name="image",
+                type=int,
+                required=True,
+                description="Identifiant de la photo à retirer.",
+            )
+        ],
+        responses={204: None},
     )
     def delete(self, request, pk):
         """DELETE /products/{id}/images/?image={image_id} — retirer une photo."""
@@ -157,8 +169,13 @@ class SellerProductsView(generics.ListAPIView):
     ordering = ("-created_at",)
 
     def get_queryset(self):
+        user = self.request.user
+        profile = getattr(user, "seller_profile", None) if user.is_authenticated else None
+        if profile is None:
+            # Requête de génération de la documentation ou compte sans profil.
+            return Product.objects.none()
         return (
-            Product.objects.filter(seller=self.request.user.seller_profile)
+            Product.objects.filter(seller=profile)
             .select_related("seller", "category")
             .prefetch_related("images")
         )

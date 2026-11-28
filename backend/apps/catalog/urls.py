@@ -1,4 +1,5 @@
 """Routes du catalogue (préfixe /api/v1/)."""
+
 from django.urls import path
 
 from .views import (

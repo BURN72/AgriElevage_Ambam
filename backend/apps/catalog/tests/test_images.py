@@ -1,4 +1,5 @@
 """Upload et suppression des photos de produits (sécurité : type et taille)."""
+
 import io
 
 import pytest

@@ -1,4 +1,5 @@
 """Fabriques de données de test pour le catalogue."""
+
 import factory
 
 from apps.accounts.tests.factories import SellerProfileFactory  # noqa: F401

@@ -1,4 +1,5 @@
 """Tâche S1-04 : CRUD des produits et respect des permissions."""
+
 import pytest
 
 from apps.common.choices import SellerStatus
@@ -53,7 +54,9 @@ def test_product_creation_forbidden_for_unapproved_seller(api_client, authentica
     profile = SellerProfileFactory(status=SellerStatus.PENDING)
     authenticate(api_client, profile.user)
 
-    response = api_client.post(PRODUCTS_URL, _payload(category=ProductFactory().category_id), format="json")
+    response = api_client.post(
+        PRODUCTS_URL, _payload(category=ProductFactory().category_id), format="json"
+    )
 
     assert response.status_code == 403
     assert response.data["error"]["code"] == "permission_denied"
@@ -119,7 +122,9 @@ def test_owner_can_update_product(api_client, authenticate):
     authenticate(api_client, product.seller.user)
 
     response = api_client.patch(
-        f"{PRODUCTS_URL}{product.id}/", {"price": 3000, "category": product.category_id}, format="json"
+        f"{PRODUCTS_URL}{product.id}/",
+        {"price": 3000, "category": product.category_id},
+        format="json",
     )
 
     assert response.status_code == 200
@@ -133,7 +138,9 @@ def test_other_seller_cannot_update_product(api_client, authenticate):
     authenticate(api_client, other.user)
 
     response = api_client.patch(
-        f"{PRODUCTS_URL}{product.id}/", {"price": 3000, "category": product.category_id}, format="json"
+        f"{PRODUCTS_URL}{product.id}/",
+        {"price": 3000, "category": product.category_id},
+        format="json",
     )
 
     assert response.status_code == 403

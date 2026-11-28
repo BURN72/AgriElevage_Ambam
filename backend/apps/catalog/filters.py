@@ -1,4 +1,5 @@
 """Filtres du catalogue (tâche S1-05)."""
+
 import django_filters
 
 from .models import Product

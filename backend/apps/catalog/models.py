@@ -2,6 +2,7 @@
 
 Références : docs/03-architecture.md, tâche S1-04.
 """
+
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone

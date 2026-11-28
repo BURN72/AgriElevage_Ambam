@@ -1,4 +1,6 @@
 """Logique métier du catalogue."""
+
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound
 
 from .models import Product, ProductImage
@@ -21,6 +23,6 @@ def add_product_image(product: Product, image, order: int = 0) -> ProductImage:
 
 def remove_product_image(product: Product, image_id: int) -> None:
     """Retire une photo d'un produit (erreur 404 si elle n'existe pas)."""
-    deleted, _ = product.images.filter(pk=image_id).delete()
+    deleted, _related = product.images.filter(pk=image_id).delete()
     if not deleted:
         raise NotFound(_("Cette photo n'existe pas."))
