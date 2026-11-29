@@ -75,13 +75,6 @@ def custom_exception_handler(exc, context):
     elif isinstance(data, list):
         details = {"non_field_errors": [str(v) for v in data]}
 
-<<<<<<< HEAD
     payload = {"code": code, "message": message, "details": details}
 
     return Response({"error": payload}, status=status_code)
-=======
-    return Response(
-        {"error": {"code": code, "message": message, "details": details}},
-        status=status_code,
-    )
->>>>>>> 9eead0782887389d5c6c3ca962dd8abd70c1ef79

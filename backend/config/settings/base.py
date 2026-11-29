@@ -38,15 +38,12 @@ INSTALLED_APPS = [
     "apps.common",
     "apps.accounts",
     "apps.catalog",
-<<<<<<< HEAD
-=======
     "apps.orders",
     "apps.payments",
     "apps.deliveries",
     "apps.reviews",
     "apps.notifications",
     "apps.dashboard",
->>>>>>> 9eead0782887389d5c6c3ca962dd8abd70c1ef79
     "apps.moderation",
 ]
 
