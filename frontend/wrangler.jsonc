@@ -1,0 +1,10 @@
+{
+  // Front statique servi par Cloudflare (Workers + static assets).
+  "name": "agrielevage-ambam",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Routage côté client (React Router) : toute URL inconnue renvoie index.html
+    "not_found_handling": "single-page-application"
+  }
+}

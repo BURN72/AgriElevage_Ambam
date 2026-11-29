@@ -6,6 +6,8 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.common.views import health
+
 api_v1_patterns = [
     path("auth/", include("apps.accounts.urls_auth")),
     path("", include("apps.accounts.urls")),
@@ -19,6 +21,7 @@ api_v1_patterns = [
 ]
 
 urlpatterns = [
+    path("api/health/", health, name="health"),
     path("admin/", admin.site.urls),
     path("api/v1/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.catalog.urls")),
