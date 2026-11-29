@@ -155,6 +155,29 @@ def test_moderating_same_state_twice_is_rejected(admin_client):
     assert not AuditLog.objects.filter(action="product.hide").exists()
 
 
+def test_admin_actions_on_unknown_objects_return_404(admin_client):
+    assert admin_client.post(f"{ADMINS_URL}999999/approve/").status_code == 404
+    assert admin_client.post(f"{ADMINS_URL}999999/reject/").status_code == 404
+    assert admin_client.post(f"{ADMINS_URL}999999/suspend/").status_code == 404
+    assert (
+        admin_client.patch(
+            "/api/v1/admin/products/999999/moderate/", {"is_hidden": True}, format="json"
+        ).status_code
+        == 404
+    )
+    assert (
+        admin_client.post(
+            "/api/v1/admin/reports/999999/resolve/",
+            {"resolution": "Rien à clore."},
+            format="json",
+        ).status_code
+        == 404
+    )
+    # Le format d'erreur uniforme est conservé sur ces 404.
+    response = admin_client.post(f"{ADMINS_URL}999999/approve/")
+    assert response.data["error"]["code"] == "not_found"
+
+
 # ---------------------------------------------------------------------------
 # S2-05 — Signalements et litiges
 # ---------------------------------------------------------------------------
@@ -207,6 +230,66 @@ def test_report_validates_target_and_reason(client_for):
         format="json",
     )
     assert both_targets.status_code == 400
+
+
+def test_authenticated_user_can_report_a_seller(client_for):
+    client = client_for(UserFactory(role=Role.BUYER))
+    seller = SellerProfileFactory()
+
+    response = client.post(
+        REPORTS_URL,
+        {
+            "target_type": "seller",
+            "seller": seller.id,
+            "reason": "Vendeur qui livre toujours en retard.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == Report.Status.OPEN
+
+
+def test_report_seller_requires_seller_field(client_for):
+    client = client_for(UserFactory(role=Role.BUYER))
+    product = ProductFactory()
+
+    # Cible « vendeur » sans champ seller.
+    missing_seller = client.post(
+        REPORTS_URL,
+        {"target_type": "seller", "reason": "Motif suffisamment long ici."},
+        format="json",
+    )
+    assert missing_seller.status_code == 400
+    assert "seller" in missing_seller.data["error"]["details"]
+
+    # Cible « vendeur » mais produit aussi renseigné : une seule cible à la fois.
+    wrong_target = client.post(
+        REPORTS_URL,
+        {
+            "target_type": "seller",
+            "seller": product.seller.id,
+            "product": product.id,
+            "reason": "Motif suffisamment long ici.",
+        },
+        format="json",
+    )
+    assert wrong_target.status_code == 400
+    assert "product" in wrong_target.data["error"]["details"]
+
+
+def test_create_report_service_checks_target_integrity():
+    """Contrat du service : la cible et le motif doivent être cohérents."""
+    from rest_framework.exceptions import ValidationError
+
+    from ..services import create_report
+
+    author = UserFactory(role=Role.BUYER)
+
+    with pytest.raises(ValidationError):
+        create_report(author=author, target_type="product", reason="Motif valide ici.")
+    with pytest.raises(ValidationError):
+        create_report(author=author, target_type="seller", reason="Motif valide ici.")
 
 
 def test_admin_lists_and_resolves_report(admin_client):

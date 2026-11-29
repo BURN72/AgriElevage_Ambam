@@ -180,3 +180,99 @@ def test_seller_sees_only_own_products(api_client, authenticate):
     assert response.status_code == 200
     assert response.data["count"] == 1
     assert response.data["results"][0]["name"] == "Mes tomates"
+
+
+def test_seller_without_profile_sees_empty_list(api_client, authenticate):
+    """Un compte vendeur sans profil (cas limite) reçoit une liste vide, pas une erreur."""
+    from apps.accounts.tests.factories import UserFactory
+    from apps.common.choices import Role
+
+    authenticate(api_client, UserFactory(role=Role.SELLER))
+
+    response = api_client.get("/api/v1/sellers/me/products/")
+
+    assert response.status_code == 200
+    assert response.data["count"] == 0
+
+
+# ---------------------------------------------------------------------------
+# Validations du formulaire produit (S2-12 : chemins de validation serveur)
+# ---------------------------------------------------------------------------
+def test_product_name_must_be_long_enough(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    category = ProductFactory().category
+    authenticate(api_client, profile.user)
+
+    response = api_client.post(
+        PRODUCTS_URL, _payload(category=category.id, name="ab"), format="json"
+    )
+
+    assert response.status_code == 400
+    assert "name" in response.data["error"]["details"]
+
+
+def test_product_rejects_inactive_category(api_client, authenticate):
+    from .factories import CategoryFactory
+
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    category = CategoryFactory(is_active=False)
+    authenticate(api_client, profile.user)
+
+    response = api_client.post(PRODUCTS_URL, _payload(category=category.id), format="json")
+
+    assert response.status_code == 400
+    assert "category" in response.data["error"]["details"]
+
+
+def test_product_rejects_past_available_until(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    category = ProductFactory().category
+    authenticate(api_client, profile.user)
+
+    response = api_client.post(
+        PRODUCTS_URL,
+        _payload(category=category.id, available_until="2020-01-01"),
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "available_until" in response.data["error"]["details"]
+
+
+def test_product_rejects_negative_quantity(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    category = ProductFactory().category
+    authenticate(api_client, profile.user)
+
+    response = api_client.post(
+        PRODUCTS_URL, _payload(category=category.id, quantity_available=-1), format="json"
+    )
+
+    assert response.status_code == 400
+    assert "quantity_available" in response.data["error"]["details"]
+
+
+def test_write_serializer_rejects_non_positive_price():
+    """Contrat défensif de validate() : prix et quantité jamais nuls (S2-12)."""
+    import pytest
+    from rest_framework.exceptions import ValidationError
+
+    from apps.catalog.serializers import ProductWriteSerializer
+
+    serializer = ProductWriteSerializer()
+
+    with pytest.raises(ValidationError):
+        serializer.validate({"price": 0})
+    with pytest.raises(ValidationError):
+        serializer.validate({"quantity_available": -1})
+
+
+def test_expired_product_is_not_available():
+    """is_available : une mise en vente passée n'est plus disponible."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    product = ProductFactory(available_until=timezone.localdate() - timedelta(days=1))
+
+    assert product.is_available is False

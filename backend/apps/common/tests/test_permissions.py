@@ -6,7 +6,7 @@ import pytest
 
 from apps.accounts.tests.factories import SellerProfileFactory, UserFactory
 from apps.common.choices import Role, SellerStatus
-from apps.common.permissions import IsAdmin, IsApprovedSeller, IsBuyer, IsSeller
+from apps.common.permissions import IsAdmin, IsApprovedSeller, IsBuyer, IsOwner, IsSeller
 
 pytestmark = pytest.mark.django_db
 
@@ -53,3 +53,46 @@ def test_anonymous_is_never_allowed():
     anonymous = SimpleNamespace(user=SimpleNamespace(is_authenticated=False))
     for permission_cls in (IsAdmin, IsSeller, IsApprovedSeller, IsBuyer):
         assert permission_cls().has_permission(anonymous, None) is False
+
+
+# ---------------------------------------------------------------------------
+# IsOwner — propriété des objets (S2-12 : lignes de lecture et d'absence de
+# propriétaire)
+# ---------------------------------------------------------------------------
+def _obj_request(user, method="PATCH"):
+    return SimpleNamespace(user=user, method=method)
+
+
+def test_is_owner_allows_safe_methods_on_any_object():
+    """GET / HEAD / OPTIONS restent autorisés quelle que soit la propriété."""
+    user = UserFactory()
+    foreign = SimpleNamespace(user=UserFactory())
+
+    assert IsOwner().has_object_permission(_obj_request(user, "GET"), None, foreign) is True
+
+
+def test_is_owner_rejects_object_without_owner():
+    """Un objet sans ``user`` ni ``seller`` n'est jamais modifiable."""
+    user = UserFactory()
+    orphan = SimpleNamespace()  # ni compte ni profil vendeur
+
+    assert IsOwner().has_object_permission(_obj_request(user), None, orphan) is False
+
+
+def test_is_owner_matches_account_owner():
+    user = UserFactory()
+    mine = SimpleNamespace(user=user)
+    theirs = SimpleNamespace(user=UserFactory())
+
+    assert IsOwner().has_object_permission(_obj_request(user), None, mine) is True
+    assert IsOwner().has_object_permission(_obj_request(user), None, theirs) is False
+
+
+def test_is_owner_matches_seller_profile_owner():
+    """Un produit appartient à l'utilisateur via ``obj.seller.user``."""
+    profile = SellerProfileFactory()
+    product = SimpleNamespace(seller=profile)
+    other_product = SimpleNamespace(seller=SellerProfileFactory())
+
+    assert IsOwner().has_object_permission(_obj_request(profile.user), None, product) is True
+    assert IsOwner().has_object_permission(_obj_request(profile.user), None, other_product) is False
