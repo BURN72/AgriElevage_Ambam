@@ -4,7 +4,7 @@ Tâche **S0-10** · Responsable : Angue Loana · Appui : Abba
 
 > Version 0.1, basse fidélité, **mobile first (360 px)**. Les couleurs et polices sont dans [`charte-graphique.md`](charte-graphique.md).
 > Les maquettes sont à valider avec le client (Souop) avant le développement des pages du Sprint 1.
-> Écrans de ce document : Sprint 1 (comptes et catalogue). Le tableau de bord, les commandes et l'administration seront ajoutés plus tard.
+> Écrans de ce document : Sprint 1 (comptes et catalogue). Les écrans des Sprints 2 et 3 (tableau de bord, administration, panier, commandes, avis) sont dans [`wireframes-sprints-2-3.md`](wireframes-sprints-2-3.md).
 
 ## Légende
 
@@ -368,6 +368,5 @@ Liste vide : « Vous n'avez pas encore de produit. [ Publier mon premier produit
 
 ## À faire ensuite
 
-- [ ] Écrans Sprint 2 : tableau de bord, graphiques, administration.
-- [ ] Écrans Sprint 3 : panier, paiement, suivi de commande, avis.
-- [ ] Version haute fidélité (couleurs de la charte) des écrans 2, 3 et 4.
+- [x] Écrans Sprints 2 et 3 : voir [`wireframes-sprints-2-3.md`](wireframes-sprints-2-3.md).
+- [x] Version haute fidélité des écrans 2, 3 et 4 : l'accueil, le catalogue et la fiche produit sont réalisés dans l'application avec la charte (`npm run dev`) ; des captures d'écran seront ajoutées pour la validation client.

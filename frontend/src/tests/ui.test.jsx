@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { Logo } from "../components/ui/Logo";
 import { PageHeader } from "../components/ui/PageHeader";
 import { ProductCard } from "../components/ui/ProductCard";
 
@@ -77,5 +78,23 @@ describe("ProductCard", () => {
   it("shows the sold-out badge when stock is zero", () => {
     renderCard({ quantity_available: 0 });
     expect(screen.getByText("Épuisé")).toBeTruthy();
+  });
+});
+
+describe("Logo", () => {
+  it("uses the horizontal logo by default, with the site name as alt text", () => {
+    render(<Logo />);
+    const image = screen.getByRole("img", { name: "AgriElevage Ambam" });
+    expect(image.getAttribute("src")).toBe("/logo-horizontal.svg");
+    expect(image.getAttribute("width")).toBe("152");
+    expect(image.getAttribute("height")).toBe("40");
+  });
+
+  it.each([
+    ["horizontal-dark", "/logo-horizontal-sombre.svg"],
+    ["symbol", "/logo-symbole.svg"],
+  ])("supports the %s variant", (variant, src) => {
+    render(<Logo variant={variant} />);
+    expect(screen.getByRole("img", { name: "AgriElevage Ambam" }).getAttribute("src")).toBe(src);
   });
 });

@@ -75,7 +75,10 @@ export default function ProfilePage() {
       {user.role === "seller" && (
         <>
           <SellerProfileForm />
-          <Link to="/vendeur/produits" className={buttonClasses("secondary")}>
+          <Link to="/vendeur/tableau-de-bord" className={buttonClasses("secondary")}>
+            Tableau de bord
+          </Link>
+          <Link to="/vendeur/produits" className={buttonClasses("ghost")}>
             Mes produits
           </Link>
         </>
