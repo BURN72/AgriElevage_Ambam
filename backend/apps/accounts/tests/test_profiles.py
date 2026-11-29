@@ -15,7 +15,7 @@ SELLER_ME_URL = "/api/v1/sellers/me/"
 def test_me_requires_authentication(api_client):
     response = api_client.get(ME_URL)
     assert response.status_code == 401
-    assert response.data["error"]["code"] == "authentication_failed"
+    assert response.data["error"]["code"] == "not_authenticated"
 
 
 def test_me_returns_profile(api_client, authenticate):

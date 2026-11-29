@@ -52,10 +52,10 @@ class TestDashboardPermissions:
 @pytest.mark.django_db
 class TestDashboardSummary:
     def test_summary_returns_active_products_and_simulated_sales(self, api_client):
-        p1 = ProductFactory(quantity=4, is_active=True, is_hidden=False)
-        ProductFactory(seller=p1.seller, quantity=15, is_active=True, is_hidden=False)
-        ProductFactory(seller=p1.seller, quantity=2, is_active=False, is_hidden=False)
-        ProductFactory(seller=p1.seller, quantity=3, is_active=True, is_hidden=True)
+        p1 = ProductFactory(quantity_available=4, is_active=True, is_hidden=False)
+        ProductFactory(seller=p1.seller, quantity_available=15, is_active=True, is_hidden=False)
+        ProductFactory(seller=p1.seller, quantity_available=2, is_active=False, is_hidden=False)
+        ProductFactory(seller=p1.seller, quantity_available=3, is_active=True, is_hidden=True)
 
         response = auth_client(api_client, p1.seller.user).get(reverse("seller-dashboard-summary"))
         assert response.status_code == 200
@@ -110,13 +110,13 @@ class TestDashboardSales:
 @pytest.mark.django_db
 class TestDashboardLowStock:
     def test_low_stock_lists_only_items_below_threshold(self, api_client):
-        p1 = ProductFactory(quantity=5, is_active=True, is_hidden=False, name="Tomate")
+        p1 = ProductFactory(quantity_available=5, is_active=True, is_hidden=False, name="Tomate")
         ProductFactory(
-            seller=p1.seller, quantity=1, is_active=True, is_hidden=False, name="Poivron"
+            seller=p1.seller, quantity_available=1, is_active=True, is_hidden=False, name="Poivron"
         )
-        ProductFactory(seller=p1.seller, quantity=8, is_active=True, is_hidden=False)
-        ProductFactory(seller=p1.seller, quantity=2, is_active=False, is_hidden=False)
-        ProductFactory(seller=p1.seller, quantity=2, is_active=True, is_hidden=True)
+        ProductFactory(seller=p1.seller, quantity_available=8, is_active=True, is_hidden=False)
+        ProductFactory(seller=p1.seller, quantity_available=2, is_active=False, is_hidden=False)
+        ProductFactory(seller=p1.seller, quantity_available=2, is_active=True, is_hidden=True)
 
         response = auth_client(api_client, p1.seller.user).get(
             reverse("seller-dashboard-low-stock")
@@ -130,7 +130,7 @@ class TestDashboardLowStock:
         assert Notification.objects.filter(user=p1.seller.user).count() == 2
 
     def test_low_stock_notifications_are_idempotent_for_unread_alerts(self, api_client):
-        product = ProductFactory(quantity=2, name="Tomate")
+        product = ProductFactory(quantity_available=2, name="Tomate")
         client = auth_client(api_client, product.seller.user)
         first = client.get(reverse("seller-dashboard-low-stock"))
         second = client.get(reverse("seller-dashboard-low-stock"))
@@ -139,7 +139,7 @@ class TestDashboardLowStock:
         assert Notification.objects.filter(user=product.seller.user).count() == 1
 
     def test_low_stock_message_when_empty(self, api_client):
-        product = ProductFactory(quantity=30)
+        product = ProductFactory(quantity_available=30)
         response = auth_client(api_client, product.seller.user).get(
             reverse("seller-dashboard-low-stock")
         )
@@ -151,7 +151,7 @@ class TestDashboardLowStock:
 @pytest.mark.django_db
 class TestDashboardExport:
     def test_export_csv_download(self, api_client):
-        product = ProductFactory(name="Concombre", quantity=3)
+        product = ProductFactory(name="Concombre", quantity_available=3)
         response = auth_client(api_client, product.seller.user).get(
             reverse("seller-dashboard-export"),
             {"period": "30d", "file_format": "csv"},

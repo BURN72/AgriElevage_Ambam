@@ -79,17 +79,17 @@ def get_low_stock_items(profile: SellerProfile, threshold: int = LOW_STOCK_THRES
             seller=profile,
             is_active=True,
             is_hidden=False,
-            quantity__lte=threshold,
+            quantity_available__lte=threshold,
         )
         .select_related("category")
-        .order_by("quantity", "name")
+        .order_by("quantity_available", "name")
     )
     return [
         {
             "product_id": item.id,
             "name": item.name,
             "unit": item.unit,
-            "quantity_available": item.quantity,
+            "quantity_available": item.quantity_available,
             "threshold": threshold,
             "category": item.category.name,
         }
@@ -133,8 +133,8 @@ def get_dashboard_summary(user, period: str) -> dict:
             "id": profile.id,
             "first_name": user.first_name,
             "last_name": user.last_name,
-            "farm_name": profile.farm_name,
-            "location": profile.locality or user.locality,
+            "business_name": profile.business_name,
+            "location": profile.locality,
         },
         "summary": {
             "active_products": active_products,

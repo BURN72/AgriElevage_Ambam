@@ -54,3 +54,18 @@ def create_account(
             type=SellerType.INDIVIDUAL,
         )
     return user
+
+
+def get_or_create_seller_profile(user: User) -> SellerProfile:
+    """Return the seller profile, creating a pending one if missing."""
+    if user.role != Role.SELLER:
+        raise ValidationError({"role": [_("Cette action est réservée aux vendeurs.")]})
+    profile, _created = SellerProfile.objects.get_or_create(
+        user=user,
+        defaults={
+            "business_name": user.full_name,
+            "locality": "",
+            "type": SellerType.INDIVIDUAL,
+        },
+    )
+    return profile

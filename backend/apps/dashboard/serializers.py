@@ -23,7 +23,7 @@ class SellerInfoSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     first_name = serializers.CharField()
     last_name = serializers.CharField()
-    farm_name = serializers.CharField(allow_blank=True)
+    business_name = serializers.CharField(allow_blank=True)
     location = serializers.CharField(allow_blank=True)
 
 

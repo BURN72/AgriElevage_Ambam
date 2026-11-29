@@ -63,12 +63,15 @@ class User(AbstractBaseUser, PermissionsMixin):
         ordering = ("-date_joined",)
         indexes = [models.Index(fields=["role"])]
 
-    def __str__(self) -> str:
-        return f"{self.get_full_name()} ({self.phone})"
+    def get_full_name(self) -> str:
+        return f"{self.first_name} {self.last_name}".strip()
 
     @property
     def full_name(self) -> str:
-        return f"{self.first_name} {self.last_name}".strip() or self.phone
+        return self.get_full_name() or self.phone
+
+    def __str__(self) -> str:
+        return f"{self.full_name} ({self.phone})"
 
 
 class SellerProfile(models.Model):
