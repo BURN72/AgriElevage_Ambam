@@ -1,181 +1,181 @@
-"""Catalog views (thin: image logic lives in services.py)."""
+"""Vues du catalogue (vues fines ; logique métier dans services.py)."""
 
-from django.shortcuts import get_object_or_404
-from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import generics, status
-from rest_framework.exceptions import ValidationError
-from rest_framework.filters import OrderingFilter
-from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import SAFE_METHODS, AllowAny
+from django.db.models import Q
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import generics, parsers, status
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.permissions import IsApprovedSeller, IsSeller, IsSellerOwnerOrReadOnly
+from apps.common.choices import Role
+from apps.common.permissions import IsApprovedSeller, IsOwner, IsSeller
 
-from . import services
 from .filters import ProductFilter
-from .models import Category, Product, ProductImage
+from .models import Category, Product
 from .serializers import (
     CategorySerializer,
     ProductDetailSerializer,
+    ProductImageCreateSerializer,
     ProductImageSerializer,
-    ProductImageUploadSerializer,
     ProductListSerializer,
     ProductWriteSerializer,
 )
+from .services import add_product_image, deactivate_product, remove_product_image
 
 
-def product_queryset():
-    return Product.objects.select_related("category", "seller").prefetch_related("images")
+def visible_products():
+    """Produits visibles publiquement : actifs et non masqués."""
+    return Product.objects.filter(is_active=True, is_hidden=False)
 
 
+@extend_schema(tags=["Catalogue"])
 class CategoryListView(generics.ListAPIView):
-    permission_classes = [AllowAny]
+    """GET /categories/ — Lister les catégories (public)."""
+
     serializer_class = CategorySerializer
-    queryset = Category.objects.all()
+    permission_classes = (AllowAny,)
+    queryset = Category.objects.filter(is_active=True)
+    search_fields = ("name",)
+    filterset_fields = ("type", "parent")
+    ordering_fields = ("name",)
+    ordering = ("name",)
 
-    @extend_schema(summary="Lister les catégories", tags=["Catalogue"])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
 
-
+@extend_schema(tags=["Catalogue"])
+@extend_schema_view(
+    get=extend_schema(summary="Lister les produits"),
+    post=extend_schema(summary="Publier un produit (vendeur validé)"),
+)
 class ProductListCreateView(generics.ListCreateAPIView):
+    """GET /products/ (public) et POST /products/ (vendeur validé) — tâches S1-04 et S1-05."""
+
     filterset_class = ProductFilter
-    filter_backends = [*generics.ListCreateAPIView.filter_backends, OrderingFilter]
-    ordering_fields = ["price", "created_at", "name"]
-    ordering = ["-created_at", "-id"]
-
-    def get_permissions(self):
-        if self.request.method in SAFE_METHODS:
-            return [AllowAny()]
-        return [IsApprovedSeller()]
+    search_fields = ("name", "description", "locality")
+    ordering_fields = ("price", "created_at", "name", "quantity_available")
+    ordering = ("-created_at",)
 
     def get_queryset(self):
-        return product_queryset().public()
+        return visible_products().select_related("seller", "category").prefetch_related("images")
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsApprovedSeller()]
+        return [AllowAny()]
 
     def get_serializer_class(self):
-        return ProductWriteSerializer if self.request.method == "POST" else ProductListSerializer
+        if self.request.method == "POST":
+            return ProductWriteSerializer
+        return ProductListSerializer
 
-    @extend_schema(
-        summary="Lister les produits (recherche, filtres, tri, pagination)",
-        tags=["Catalogue"],
-    )
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
-    @extend_schema(
-        request=ProductWriteSerializer,
-        responses={201: ProductDetailSerializer},
-        summary="Publier un produit (vendeur validé)",
-        tags=["Catalogue"],
-    )
-    def post(self, request, *args, **kwargs):
-        serializer = ProductWriteSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        product = serializer.save(seller=request.user.seller_profile)
-        product = product_queryset().get(pk=product.pk)
-        return Response(ProductDetailSerializer(product).data, status=status.HTTP_201_CREATED)
+    def perform_create(self, serializer):
+        serializer.save(seller=self.request.user.seller_profile)
 
 
+@extend_schema(tags=["Catalogue"])
 class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
-    http_method_names = ["get", "patch", "delete", "head", "options"]
+    """GET /products/{id}/ (public), PATCH et DELETE (propriétaire, vendeur validé)."""
 
-    def get_permissions(self):
-        if self.request.method in SAFE_METHODS:
-            return [AllowAny()]
-        return [IsApprovedSeller(), IsSellerOwnerOrReadOnly()]
+    filterset_class = None
 
     def get_queryset(self):
-        return product_queryset().visible_to(self.request.user)
+        queryset = Product.objects.select_related("seller", "category").prefetch_related("images")
+        user = self.request.user
+        if user.is_authenticated and user.role == Role.SELLER:
+            # Un vendeur voit aussi ses propres produits inactifs ou masqués.
+            return queryset.filter(Q(seller__user=user) | Q(is_active=True, is_hidden=False))
+        return visible_products()
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [AllowAny()]
+        return [IsApprovedSeller(), IsOwner()]
 
     def get_serializer_class(self):
-        return ProductWriteSerializer if self.request.method == "PATCH" else ProductDetailSerializer
+        if self.request.method == "GET":
+            return ProductDetailSerializer
+        return ProductWriteSerializer
 
-    @extend_schema(
-        summary="Détail d'un produit", responses=ProductDetailSerializer, tags=["Catalogue"]
-    )
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
-    @extend_schema(
-        request=ProductWriteSerializer,
-        responses=ProductDetailSerializer,
-        summary="Modifier un produit (vendeur propriétaire)",
-        tags=["Catalogue"],
-    )
-    def patch(self, request, *args, **kwargs):
-        product = self.get_object()
-        serializer = ProductWriteSerializer(product, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
+    def perform_update(self, serializer):
         serializer.save()
-        product = product_queryset().get(pk=product.pk)
-        return Response(ProductDetailSerializer(product).data)
 
-    @extend_schema(
-        responses={204: None},
-        summary="Retirer un produit du catalogue (désactivation, jamais de suppression)",
-        tags=["Catalogue"],
-    )
-    def delete(self, request, *args, **kwargs):
-        product = self.get_object()
-        # A product may be linked to orders: it is deactivated, never deleted.
-        product.is_active = False
-        product.save(update_fields=["is_active", "updated_at"])
-        return Response(status=status.HTTP_204_NO_CONTENT)
+    def perform_destroy(self, instance):
+        # Règle métier 8 : désactivation, jamais de suppression physique.
+        deactivate_product(instance)
 
 
-class ProductImageView(APIView):
-    permission_classes = [IsApprovedSeller]
-    parser_classes = [MultiPartParser, FormParser]
+@extend_schema(tags=["Catalogue"])
+class ProductImagesView(APIView):
+    """Ajouter ou retirer une photo d'un produit (propriétaire)."""
 
-    def _get_product(self, request, pk):
-        product = get_object_or_404(Product.objects.select_related("seller"), pk=pk)
-        if product.seller.user_id != request.user.id:
-            self.permission_denied(request, message=IsSellerOwnerOrReadOnly.message)
+    parser_classes = (parsers.MultiPartParser, parsers.FormParser)
+    permission_classes = (IsApprovedSeller,)
+
+    def _owned_product(self) -> Product:
+        try:
+            product = Product.objects.get(pk=self.kwargs["pk"])
+        except Product.DoesNotExist:
+            raise NotFound() from None
+        if product.seller.user != self.request.user:
+            raise PermissionDenied("Vous ne pouvez modifier que vos propres produits.")
         return product
 
     @extend_schema(
-        request={"multipart/form-data": ProductImageUploadSerializer},
+        request=ProductImageCreateSerializer,
         responses={201: ProductImageSerializer},
-        summary="Ajouter une photo (5 Mo max, 5 photos par produit)",
-        tags=["Catalogue"],
     )
     def post(self, request, pk):
-        product = self._get_product(request, pk)
-        serializer = ProductImageUploadSerializer(data=request.data)
+        """POST /products/{id}/images/ — ajouter une photo."""
+        product = self._owned_product()
+        serializer = ProductImageCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        image = services.add_product_image(product, serializer.validated_data["image"])
+        image = add_product_image(
+            product,
+            serializer.validated_data["image"],
+            serializer.validated_data.get("order", 0),
+        )
         return Response(ProductImageSerializer(image).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
-        parameters=[OpenApiParameter("image_id", OpenApiTypes.INT, required=True)],
+        parameters=[
+            OpenApiParameter(
+                name="image",
+                type=int,
+                required=True,
+                description="Identifiant de la photo à retirer.",
+            )
+        ],
         responses={204: None},
-        summary="Retirer une photo (paramètre image_id)",
-        tags=["Catalogue"],
     )
     def delete(self, request, pk):
-        product = self._get_product(request, pk)
-        image_id = request.query_params.get("image_id", "")
-        if not image_id.isdigit():
-            raise ValidationError({"image_id": ["Indiquez la photo à retirer."]})
-        image = get_object_or_404(ProductImage, pk=int(image_id), product=product)
-        services.remove_product_image(image)
+        """DELETE /products/{id}/images/?image={image_id} — retirer une photo."""
+        product = self._owned_product()
+        image_id = request.query_params.get("image") or request.data.get("image")
+        if not image_id:
+            raise ValidationError({"image": ["Paramètre « image » obligatoire."]})
+        remove_product_image(product, int(image_id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class SellerProductListView(generics.ListAPIView):
-    """All products of the connected seller, whatever their state."""
+@extend_schema(tags=["Catalogue"])
+class SellerProductsView(generics.ListAPIView):
+    """GET /sellers/me/products/ — Mes produits (vendeur)."""
 
-    permission_classes = [IsSeller]
     serializer_class = ProductListSerializer
+    permission_classes = (IsSeller,)
     filterset_class = ProductFilter
+    search_fields = ("name",)
+    ordering_fields = ("price", "created_at", "quantity_available")
+    ordering = ("-created_at",)
 
     def get_queryset(self):
-        if getattr(self, "swagger_fake_view", False):
+        user = self.request.user
+        profile = getattr(user, "seller_profile", None) if user.is_authenticated else None
+        if profile is None:
+            # Requête de génération de la documentation ou compte sans profil.
             return Product.objects.none()
-        return product_queryset().filter(seller__user=self.request.user)
-
-    @extend_schema(summary="Mes produits", tags=["Catalogue"])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
+        return (
+            Product.objects.filter(seller=profile)
+            .select_related("seller", "category")
+            .prefetch_related("images")
+        )

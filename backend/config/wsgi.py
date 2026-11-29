@@ -1,4 +1,4 @@
-"""WSGI entry point."""
+"""Point d'entrée WSGI (gunicorn en production)."""
 
 import os
 
