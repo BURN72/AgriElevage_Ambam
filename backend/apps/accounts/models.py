@@ -37,6 +37,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("email", blank=True, default="")
     first_name = models.CharField("prénom", max_length=100)
     last_name = models.CharField("nom", max_length=100)
+    locality = models.CharField("localité", max_length=100, blank=True, default="")
     role = models.CharField("rôle", max_length=10, choices=Role.choices, default=Role.BUYER)
     is_active = models.BooleanField("actif", default=True)
     is_staff = models.BooleanField("accès à l'administration", default=False)
@@ -53,3 +54,37 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.phone})"
+
+
+class SellerType(models.TextChoices):
+    INDIVIDUAL = "individual", "Individuel"
+    GIC = "gic", "GIC"
+    COOPERATIVE = "cooperative", "Coopérative"
+
+
+class SellerStatus(models.TextChoices):
+    PENDING = "pending", "En attente de validation"
+    APPROVED = "approved", "Validé"
+    REJECTED = "rejected", "Rejeté"
+    SUSPENDED = "suspended", "Suspendu"
+
+
+class SellerProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="seller_profile")
+    farm_name = models.CharField("nom d'exploitation", max_length=150, blank=True, default="")
+    seller_type = models.CharField(
+        "type", max_length=12, choices=SellerType.choices, default=SellerType.INDIVIDUAL
+    )
+    locality = models.CharField("localité", max_length=100, blank=True, default="")
+    description = models.TextField("description", blank=True, default="")
+    status = models.CharField(
+        "statut", max_length=10, choices=SellerStatus.choices, default=SellerStatus.PENDING
+    )
+    validated_at = models.DateTimeField("date de validation", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "profil vendeur"
+        verbose_name_plural = "profils vendeur"
+
+    def __str__(self):
+        return self.farm_name or str(self.user)

@@ -6,8 +6,23 @@ from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import Role, User
+from . import services
+from .models import Role, SellerProfile, User
 from .validators import normalize_phone
+
+
+def clean_phone(value, exclude_pk=None):
+    """Normalize a phone number and make sure no other account uses it."""
+    try:
+        phone = normalize_phone(value)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError(exc.messages) from exc
+    others = User.objects.filter(phone=phone)
+    if exclude_pk is not None:
+        others = others.exclude(pk=exclude_pk)
+    if others.exists():
+        raise serializers.ValidationError("Ce numéro est déjà utilisé.")
+    return phone
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -15,7 +30,16 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "phone", "email", "first_name", "last_name", "role", "date_joined"]
+        fields = [
+            "id",
+            "phone",
+            "email",
+            "first_name",
+            "last_name",
+            "locality",
+            "role",
+            "date_joined",
+        ]
         read_only_fields = fields
 
 
@@ -32,13 +56,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         }
 
     def validate_phone(self, value):
-        try:
-            phone = normalize_phone(value)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError(exc.messages) from exc
-        if User.objects.filter(phone=phone).exists():
-            raise serializers.ValidationError("Ce numéro est déjà utilisé.")
-        return phone
+        return clean_phone(value)
 
     def validate(self, attrs):
         user = User(**{k: v for k, v in attrs.items() if k != "password"})
@@ -49,8 +67,45 @@ class RegisterSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        password = validated_data.pop("password")
-        return User.objects.create_user(password=password, **validated_data)
+        return services.register_user(**validated_data)
+
+
+class UserUpdateSerializer(serializers.ModelSerializer):
+    """Fields a user may change on their own profile (role is never editable)."""
+
+    class Meta:
+        model = User
+        fields = ["phone", "email", "first_name", "last_name", "locality"]
+        extra_kwargs = {"phone": {"validators": []}}
+
+    def validate_phone(self, value):
+        return clean_phone(value, exclude_pk=self.instance.pk)
+
+
+class SellerProfileSerializer(serializers.ModelSerializer):
+    """Private profile of the seller (status is managed by administrators)."""
+
+    class Meta:
+        model = SellerProfile
+        fields = [
+            "id",
+            "farm_name",
+            "seller_type",
+            "locality",
+            "description",
+            "status",
+            "validated_at",
+        ]
+        read_only_fields = ["id", "status", "validated_at"]
+
+
+class SellerPublicSerializer(serializers.ModelSerializer):
+    """Public profile: no phone number, no internal status."""
+
+    class Meta:
+        model = SellerProfile
+        fields = ["id", "farm_name", "seller_type", "locality", "description"]
+        read_only_fields = fields
 
 
 class LoginSerializer(TokenObtainPairSerializer):
