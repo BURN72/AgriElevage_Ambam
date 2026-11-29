@@ -64,6 +64,20 @@ python manage.py spectacular --validate # schéma OpenAPI sans erreur
 | POST, DELETE | `/products/{id}/images/` | Propriétaire |
 | GET | `/sellers/me/products/` | Vendeur |
 
+### Routes de modération (Sprint 2)
+
+| Méthode | Route | Accès |
+|---------|-------|-------|
+| GET | `/admin/sellers/` (filtre `status`) | Administrateur |
+| POST | `/admin/sellers/{id}/approve/`, `/reject/`, `/suspend/` | Administrateur |
+| PATCH | `/admin/products/{id}/moderate/` | Administrateur |
+| POST | `/reports/` | Connecté |
+| GET | `/admin/reports/` | Administrateur |
+| POST | `/admin/reports/{id}/resolve/` | Administrateur |
+| GET | `/admin/audit-log/` | Administrateur |
+
+Chaque action d'administration écrit une entrée au journal d'audit (règle 10).
+
 À venir (Sprints 2 et 3) : commandes, paiements, livraisons, avis, notifications,
 tableau de bord, modération. `POST /auth/password-reset/` est documenté dans
 `docs/03-architecture.md` mais attend le service de SMS (tâche S3-08).
