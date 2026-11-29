@@ -1,5 +1,4 @@
 """Routes de l'API (préfixe /api/v1/)."""
-
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -10,6 +9,7 @@ api_v1_patterns = [
     path("auth/", include("apps.accounts.urls_auth")),
     path("", include("apps.accounts.urls")),
     path("", include("apps.catalog.urls")),
+    path("", include("apps.moderation.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "docs/",
