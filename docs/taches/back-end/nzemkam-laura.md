@@ -75,19 +75,19 @@ _Objectif : un utilisateur peut s'inscrire et se connecter, et un vendeur peut p
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S1-03** : Permissions par rôle et sécurité de base (hachage, validation)
+- [x] **S1-03** : Permissions par rôle et sécurité de base (hachage, validation)
   - Côté : Back-end · Dossier : `backend/apps/common/ et backend/apps/accounts/`
   - Livrable : Accès contrôlés par rôle
   - Appui : Simo
-- [ ] **S1-04** : Modèles catégories, unités (kg, pièce, lot) et produits, CRUD, upload de photos
+- [x] **S1-04** : Modèles catégories, unités (kg, pièce, lot) et produits, CRUD, upload de photos
   - Côté : Back-end · Dossier : `backend/apps/catalog/`
   - Livrable : API produits
   - Appui : Simo
-- [ ] **S1-05** : Recherche et filtres du catalogue (API)
+- [x] **S1-05** : Recherche et filtres du catalogue (API)
   - Côté : Back-end · Dossier : `backend/apps/catalog/ (filters.py)`
   - Livrable : Endpoint filtré
   - Appui : —
-- [ ] **S1-06** : Documentation de l'API (Swagger/OpenAPI)
+- [x] **S1-06** : Documentation de l'API (Swagger/OpenAPI)
   - Côté : Back-end · Dossier : `backend/config/ (drf-spectacular)`
   - Livrable : Documentation interactive
   - Appui : Simo

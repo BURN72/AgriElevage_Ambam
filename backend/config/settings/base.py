@@ -131,9 +131,29 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
+# Product images (Cloudinary): url format cloudinary://<api_key>:<api_secret>@<cloud_name>
+CLOUDINARY_URL = config("CLOUDINARY_URL", default="")
+PRODUCT_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+PRODUCT_IMAGE_MAX_COUNT = 5
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "AgriElevage Ambam API",
-    "DESCRIPTION": "API de vente directe de produits agricoles et d'élevage.",
+    "DESCRIPTION": (
+        "API de vente directe de produits agricoles et d'élevage à Ambam.\n\n"
+        "**Authentification** : obtenir un jeton via `/auth/login/`, puis cliquer sur "
+        "« Authorize » et saisir le jeton d'accès (en-tête `Authorization: Bearer <jeton>`).\n\n"
+        "**Montants** : entiers en FCFA. **Dates** : UTC.\n\n"
+        "**Erreurs** : toutes les erreurs ont le format "
+        '`{"error": {"code": "...", "message": "...", "details": {...}}}`.\n\n'
+        "**Pagination** : 20 éléments par page (`?page=2`)."
+    ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+    "TAGS": [
+        {"name": "Auth", "description": "Inscription, connexion et jetons"},
+        {"name": "Profils", "description": "Profils acheteur et vendeur"},
+        {"name": "Catalogue", "description": "Catégories, produits et photos"},
+    ],
 }
