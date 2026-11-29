@@ -74,6 +74,8 @@ class MeView(generics.RetrieveUpdateAPIView):
     """GET, PATCH /users/me/ — Consulter ou modifier son profil."""
 
     serializer_class = ProfileSerializer
+    # docs/03-architecture.md : seulement GET et PATCH sur ce point d'entrée.
+    http_method_names = ("get", "patch", "head", "options")
 
     def get_object(self) -> User:
         return self.request.user
@@ -89,6 +91,7 @@ class SellerMeView(generics.RetrieveUpdateAPIView):
 
     serializer_class = SellerProfileSerializer
     permission_classes = (IsSeller,)
+    http_method_names = ("get", "patch", "head", "options")
 
     def get_object(self) -> SellerProfile:
         try:

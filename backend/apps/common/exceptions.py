@@ -65,8 +65,6 @@ def custom_exception_handler(exc, context):
     elif isinstance(data, list):
         details = {"non_field_errors": [str(v) for v in data]}
 
-    payload = {"code": code, "message": message}
-    if details:
-        payload["details"] = details
+    payload = {"code": code, "message": message, "details": details}
 
     return Response({"error": payload}, status=status_code)

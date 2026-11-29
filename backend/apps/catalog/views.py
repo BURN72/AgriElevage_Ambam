@@ -77,6 +77,7 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
     """GET /products/{id}/ (public), PATCH et DELETE (propriétaire, vendeur validé)."""
 
     filterset_class = None
+    http_method_names = ("get", "patch", "delete", "head", "options")
 
     def get_queryset(self):
         queryset = Product.objects.select_related("seller", "category").prefetch_related("images")

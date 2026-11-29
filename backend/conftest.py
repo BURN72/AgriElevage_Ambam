@@ -24,3 +24,13 @@ def authenticate():
         return client
 
     return _authenticate
+
+
+@pytest.fixture
+def client_for(authenticate):
+    """Renvoie une fonction qui crée un **nouveau** client DRF connecté à l'utilisateur donné."""
+
+    def _client_for(user: User) -> APIClient:
+        return authenticate(APIClient(), user)
+
+    return _client_for

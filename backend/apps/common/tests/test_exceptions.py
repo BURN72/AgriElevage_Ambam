@@ -7,7 +7,7 @@ def test_405_uses_uniform_format(api_client):
     from apps.accounts.tests.factories import UserFactory
 
     api_client.force_authenticate(user=UserFactory())
-    response = api_client.put(reverse("users-me"), {})
+    response = api_client.put(reverse("accounts:users-me"), {})
     assert response.status_code == 405
     assert response.data["error"]["code"] == "method_not_allowed"
 
@@ -15,6 +15,6 @@ def test_405_uses_uniform_format(api_client):
 @pytest.mark.django_db
 def test_invalid_token_uses_uniform_format(api_client):
     api_client.credentials(HTTP_AUTHORIZATION="Bearer bad.token.value")
-    response = api_client.get(reverse("users-me"))
+    response = api_client.get(reverse("accounts:users-me"))
     assert response.status_code == 401
     assert set(response.data["error"]) == {"code", "message", "details"}
