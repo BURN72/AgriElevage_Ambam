@@ -1,44 +1,38 @@
-"""Search and filters of the product catalog."""
+"""Filtres du catalogue (tâche S1-05)."""
 
 import django_filters
-from django.db.models import Q
 
-from .models import CategoryType, Product, Unit
+from .models import Product
 
 
 class ProductFilter(django_filters.FilterSet):
-    search = django_filters.CharFilter(method="filter_search", label="Recherche")
-    category = django_filters.CharFilter(method="filter_category", label="Catégorie (id ou slug)")
-    category_type = django_filters.ChoiceFilter(
-        field_name="category__category_type", choices=CategoryType.choices
-    )
-    unit = django_filters.ChoiceFilter(choices=Unit.choices)
-    min_price = django_filters.NumberFilter(field_name="price", lookup_expr="gte")
-    max_price = django_filters.NumberFilter(field_name="price", lookup_expr="lte")
-    locality = django_filters.CharFilter(lookup_expr="icontains")
-    seller = django_filters.NumberFilter(field_name="seller_id")
+    """Filtres disponibles sur GET /products/ (query params)."""
+
+    category = django_filters.CharFilter(field_name="category__slug", lookup_expr="exact")
+    category_id = django_filters.NumberFilter(field_name="category__id")
+    locality = django_filters.CharFilter(field_name="locality", lookup_expr="icontains")
+    unit = django_filters.ChoiceFilter(choices=Product.Unit.choices)
+    seller = django_filters.NumberFilter(field_name="seller__id")
+    price_min = django_filters.NumberFilter(field_name="price", lookup_expr="gte")
+    price_max = django_filters.NumberFilter(field_name="price", lookup_expr="lte")
     in_stock = django_filters.BooleanFilter(method="filter_in_stock")
+    available_until = django_filters.DateFilter(field_name="available_until", lookup_expr="gte")
 
     class Meta:
         model = Product
-        fields = []
-
-    def filter_search(self, queryset, name, value):
-        value = value.strip()
-        if not value:
-            return queryset
-        return queryset.filter(
-            Q(name__icontains=value)
-            | Q(description__icontains=value)
-            | Q(category__name__icontains=value)
+        fields = (
+            "category",
+            "category_id",
+            "locality",
+            "unit",
+            "seller",
+            "price_min",
+            "price_max",
+            "in_stock",
+            "available_until",
         )
 
-    def filter_category(self, queryset, name, value):
-        """Match the category and its sub-categories, by id or by slug."""
-        lookup = Q(category__slug=value) | Q(category__parent__slug=value)
-        if value.isdigit():
-            lookup |= Q(category_id=int(value)) | Q(category__parent_id=int(value))
-        return queryset.filter(lookup)
-
     def filter_in_stock(self, queryset, name, value):
-        return queryset.filter(quantity__gt=0) if value else queryset.filter(quantity=0)
+        if value:
+            return queryset.filter(quantity_available__gt=0)
+        return queryset

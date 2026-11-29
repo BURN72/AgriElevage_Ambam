@@ -1,58 +1,75 @@
-"""Shared permission classes (role and ownership checks)."""
+"""Permissions par rôle (docs/03-architecture.md, section 7).
 
-from rest_framework.permissions import SAFE_METHODS, BasePermission
+Toutes ces permissions sont testées : voir ``apps/common/tests/test_permissions.py``.
+"""
 
-from apps.accounts.models import Role, SellerStatus
+from rest_framework.permissions import BasePermission
 
-
-def _has_role(request, role):
-    user = request.user
-    return bool(user and user.is_authenticated and user.role == role)
-
-
-class IsBuyer(BasePermission):
-    message = "Cette action est réservée aux acheteurs."
-
-    def has_permission(self, request, view):
-        return _has_role(request, Role.BUYER)
-
-
-class IsSeller(BasePermission):
-    message = "Cette action est réservée aux vendeurs."
-
-    def has_permission(self, request, view):
-        return _has_role(request, Role.SELLER)
+from .choices import Role
 
 
 class IsAdmin(BasePermission):
-    message = "Cette action est réservée aux administrateurs."
+    """Accès réservé aux administrateurs."""
+
+    message = "Seul un administrateur peut effectuer cette action."
 
     def has_permission(self, request, view):
-        return _has_role(request, Role.ADMIN)
+        user = request.user
+        return bool(user and user.is_authenticated and user.role == Role.ADMIN)
+
+
+class IsSeller(BasePermission):
+    """Accès réservé aux comptes de type vendeur (validé ou non)."""
+
+    message = "Seul un vendeur peut effectuer cette action."
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.role == Role.SELLER)
 
 
 class IsApprovedSeller(BasePermission):
-    """Seller whose profile was validated by an administrator."""
+    """Accès réservé aux vendeurs validés par un administrateur (règle métier 7)."""
 
-    message = "Votre compte vendeur doit être validé par un administrateur."
+    message = "Votre profil vendeur doit être validé par un administrateur avant cette action."
 
     def has_permission(self, request, view):
-        if not _has_role(request, Role.SELLER):
-            return False
-        profile = getattr(request.user, "seller_profile", None)
-        return bool(profile and profile.status == SellerStatus.APPROVED)
+        user = request.user
+        # ``getattr(..., None)`` évite l'exception du profil inversé absent.
+        profile = getattr(user, "seller_profile", None) if user and user.is_authenticated else None
+        return bool(
+            user
+            and user.is_authenticated
+            and user.role == Role.SELLER
+            and profile is not None
+            and profile.is_approved
+        )
 
 
-class IsSellerOwnerOrReadOnly(BasePermission):
-    """Read for everyone; write only for the seller who owns the object.
+class IsBuyer(BasePermission):
+    """Accès réservé aux comptes de type acheteur."""
 
-    The object must expose a `seller` attribute pointing to a SellerProfile.
+    message = "Seul un acheteur peut effectuer cette action."
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.role == Role.BUYER)
+
+
+class IsOwner(BasePermission):
+    """Écriture réservée au propriétaire de l'objet.
+
+    L'objet est considéré comme appartenant à ``obj.user``, à ``obj.seller``
+    (profil vendeur) ou à ``obj.seller.user``.
     """
 
-    message = "Vous ne pouvez modifier que vos propres éléments."
+    message = "Vous ne pouvez modifier que vos propres données."
 
     def has_object_permission(self, request, view, obj):
-        if request.method in SAFE_METHODS:
+        if request.method in ("GET", "HEAD", "OPTIONS"):
             return True
-        user = request.user
-        return bool(user and user.is_authenticated and obj.seller.user_id == user.id)
+        owner = getattr(obj, "user", None) or getattr(obj, "seller", None)
+        if owner is None:
+            return False
+        # ``owner`` peut être un compte ou un profil vendeur.
+        return owner == request.user or getattr(owner, "user", None) == request.user

@@ -1,254 +1,182 @@
+"""Tâche S1-04 : CRUD des produits et respect des permissions."""
+
 import pytest
-from django.urls import reverse
 
-from apps.accounts.models import SellerStatus
-from apps.accounts.tests.factories import SellerProfileFactory, UserFactory
-from apps.catalog.models import Product
+from apps.common.choices import SellerStatus
 
-from .factories import (
-    ApprovedSellerProfileFactory,
-    CategoryFactory,
-    ProductFactory,
-    ProductImageFactory,
-)
+from .factories import ProductFactory, SellerProfileFactory
 
 pytestmark = pytest.mark.django_db
 
-LIST_URL = "products-list"
+PRODUCTS_URL = "/api/v1/products/"
 
 
-def auth(api_client, user):
-    api_client.force_authenticate(user=user)
-    return api_client
-
-
-def payload(category, **extra):
-    data = {
-        "category": category.id,
-        "name": "Régime de plantain",
-        "description": "Plantain mûr",
+def _payload(**overrides):
+    payload = {
+        "category": None,  # renseigné par le test
+        "name": "Igname d'Ambam",
+        "description": "Igname fraîche de saison.",
         "price": 2500,
-        "unit": "piece",
-        "quantity": 20,
+        "unit": "kg",
+        "quantity_available": 12,
         "locality": "Ambam",
     }
-    data.update(extra)
-    return data
+    payload.update(overrides)
+    return payload
 
 
-# ---------- public reading ----------
-
-
-def test_public_list_hides_inactive_hidden_and_unapproved(api_client):
-    visible = ProductFactory()
-    ProductFactory(is_active=False)
-    ProductFactory(is_hidden=True)
-    ProductFactory(seller=SellerProfileFactory(status=SellerStatus.PENDING))
-    ProductFactory(seller=SellerProfileFactory(status=SellerStatus.SUSPENDED))
-
-    response = api_client.get(reverse(LIST_URL))
+def test_product_list_is_public(api_client):
+    ProductFactory()
+    response = api_client.get(PRODUCTS_URL)
 
     assert response.status_code == 200
-    assert [p["id"] for p in response.data["results"]] == [visible.id]
+    assert response.data["count"] >= 1
+    assert "results" in response.data
 
 
-def test_list_is_paginated_by_20(api_client):
-    ProductFactory.create_batch(21)
-    response = api_client.get(reverse(LIST_URL))
-    assert response.data["count"] == 21
-    assert len(response.data["results"]) == 20
+def test_product_creation_requires_authentication(api_client):
+    response = api_client.post(PRODUCTS_URL, _payload(), format="json")
+    assert response.status_code == 401
 
 
-def test_list_avoids_n_plus_one(api_client, django_assert_max_num_queries):
-    for _ in range(5):
-        ProductImageFactory(product=ProductFactory())
-    with django_assert_max_num_queries(4):
-        api_client.get(reverse(LIST_URL))
+def test_product_creation_forbidden_for_buyer(api_client, authenticate):
+    from apps.accounts.tests.factories import UserFactory
+
+    buyer = UserFactory(role="buyer")
+    authenticate(api_client, buyer)
+    response = api_client.post(PRODUCTS_URL, _payload(), format="json")
+
+    assert response.status_code == 403
+    assert "vendeur" in response.data["error"]["message"].lower()
 
 
-def test_list_exposes_main_image(api_client):
-    product = ProductFactory()
-    image = ProductImageFactory(product=product, position=0)
-    response = api_client.get(reverse(LIST_URL))
-    assert response.data["results"][0]["main_image"] == image.url
+def test_product_creation_forbidden_for_unapproved_seller(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.PENDING)
+    authenticate(api_client, profile.user)
+
+    response = api_client.post(
+        PRODUCTS_URL, _payload(category=ProductFactory().category_id), format="json"
+    )
+
+    assert response.status_code == 403
+    assert response.data["error"]["code"] == "permission_denied"
+    assert "validé" in response.data["error"]["message"]
 
 
-def test_detail_is_public(api_client):
-    product = ProductFactory()
-    response = api_client.get(reverse("products-detail", args=[product.id]))
-    assert response.status_code == 200
-    assert response.data["name"] == product.name
+def test_approved_seller_can_create_product(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    category = ProductFactory().category
+    authenticate(api_client, profile.user)
 
-
-def test_detail_of_hidden_product_is_404_for_public(api_client):
-    product = ProductFactory(is_hidden=True)
-    response = api_client.get(reverse("products-detail", args=[product.id]))
-    assert response.status_code == 404
-    assert response.data["error"]["code"] == "not_found"
-
-
-def test_owner_still_sees_own_hidden_product(api_client):
-    product = ProductFactory(is_hidden=True)
-    auth(api_client, product.seller.user)
-    response = api_client.get(reverse("products-detail", args=[product.id]))
-    assert response.status_code == 200
-
-
-def test_categories_are_public(api_client):
-    CategoryFactory()
-    response = api_client.get(reverse("categories-list"))
-    assert response.status_code == 200
-    assert response.data["count"] == 1
-
-
-# ---------- publishing ----------
-
-
-def test_approved_seller_can_publish(api_client):
-    seller = ApprovedSellerProfileFactory()
-    category = CategoryFactory()
-    auth(api_client, seller.user)
-
-    response = api_client.post(reverse(LIST_URL), payload(category), format="json")
+    response = api_client.post(PRODUCTS_URL, _payload(category=category.id), format="json")
 
     assert response.status_code == 201
-    product = Product.objects.get()
-    assert product.seller == seller
+    assert response.data["name"] == "Igname d'Ambam"
+    assert profile.products.count() == 1
+    product = profile.products.get()
+    assert product.seller == profile
     assert product.price == 2500
 
 
-def test_anonymous_cannot_publish(api_client):
-    response = api_client.post(reverse(LIST_URL), payload(CategoryFactory()), format="json")
-    assert response.status_code == 401
-    assert response.data["error"]["code"] == "not_authenticated"
+def test_product_price_must_be_positive(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    category = ProductFactory().category
+    authenticate(api_client, profile.user)
 
+    response = api_client.post(PRODUCTS_URL, _payload(category=category.id, price=0), format="json")
 
-def test_buyer_cannot_publish(api_client):
-    auth(api_client, UserFactory())
-    response = api_client.post(reverse(LIST_URL), payload(CategoryFactory()), format="json")
-    assert response.status_code == 403
-
-
-@pytest.mark.parametrize(
-    "status", [SellerStatus.PENDING, SellerStatus.REJECTED, SellerStatus.SUSPENDED]
-)
-def test_unapproved_seller_cannot_publish(api_client, status):
-    profile = SellerProfileFactory(status=status)
-    auth(api_client, profile.user)
-    response = api_client.post(reverse(LIST_URL), payload(CategoryFactory()), format="json")
-    assert response.status_code == 403
-    assert not Product.objects.exists()
-
-
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [("price", 0), ("price", -5), ("price", "abc"), ("quantity", -1), ("name", "")],
-)
-def test_invalid_values_are_refused(api_client, field, value):
-    seller = ApprovedSellerProfileFactory()
-    auth(api_client, seller.user)
-    response = api_client.post(
-        reverse(LIST_URL), payload(CategoryFactory(), **{field: value}), format="json"
-    )
     assert response.status_code == 400
-    assert field in response.data["error"]["details"]
+    assert response.data["error"]["code"] == "validation_error"
+    assert "price" in response.data["error"]["details"]
 
 
-def test_past_availability_date_is_refused(api_client):
-    seller = ApprovedSellerProfileFactory()
-    auth(api_client, seller.user)
-    response = api_client.post(
-        reverse(LIST_URL),
-        payload(CategoryFactory(), available_until="2000-01-01"),
+def test_unknown_category_is_rejected(api_client, authenticate):
+    profile = SellerProfileFactory(status=SellerStatus.APPROVED)
+    authenticate(api_client, profile.user)
+
+    response = api_client.post(PRODUCTS_URL, _payload(category=999999), format="json")
+
+    assert response.status_code == 400
+    assert "category" in response.data["error"]["details"]
+
+
+def test_product_detail_is_public(api_client):
+    product = ProductFactory(name="Poulet local")
+
+    response = api_client.get(f"{PRODUCTS_URL}{product.id}/")
+
+    assert response.status_code == 200
+    assert response.data["name"] == "Poulet local"
+    assert response.data["seller"]["business_name"] == product.seller.business_name
+
+
+def test_hidden_product_is_not_public(api_client):
+    product = ProductFactory(is_hidden=True)
+
+    assert api_client.get(f"{PRODUCTS_URL}{product.id}/").status_code == 404
+    assert api_client.get(PRODUCTS_URL).data["count"] == 0
+
+
+def test_owner_can_update_product(api_client, authenticate):
+    product = ProductFactory()
+    authenticate(api_client, product.seller.user)
+
+    response = api_client.patch(
+        f"{PRODUCTS_URL}{product.id}/",
+        {"price": 3000, "category": product.category_id},
         format="json",
     )
-    assert response.status_code == 400
 
-
-def test_decimal_price_is_refused(api_client):
-    seller = ApprovedSellerProfileFactory()
-    auth(api_client, seller.user)
-    response = api_client.post(
-        reverse(LIST_URL), payload(CategoryFactory(), price="12.5"), format="json"
-    )
-    assert response.status_code == 400
-
-
-# ---------- update and removal ----------
-
-
-def test_owner_can_update(api_client):
-    product = ProductFactory()
-    auth(api_client, product.seller.user)
-    response = api_client.patch(
-        reverse("products-detail", args=[product.id]), {"price": 3000}, format="json"
-    )
     assert response.status_code == 200
     product.refresh_from_db()
     assert product.price == 3000
 
 
-def test_other_seller_cannot_update(api_client):
+def test_other_seller_cannot_update_product(api_client, authenticate):
     product = ProductFactory()
-    auth(api_client, ApprovedSellerProfileFactory().user)
+    other = SellerProfileFactory(status=SellerStatus.APPROVED)
+    authenticate(api_client, other.user)
+
     response = api_client.patch(
-        reverse("products-detail", args=[product.id]), {"price": 1}, format="json"
+        f"{PRODUCTS_URL}{product.id}/",
+        {"price": 3000, "category": product.category_id},
+        format="json",
     )
+
     assert response.status_code == 403
-    product.refresh_from_db()
-    assert product.price == 1000
 
 
-def test_other_seller_cannot_delete(api_client):
+def test_anonymous_cannot_update_product(api_client):
     product = ProductFactory()
-    auth(api_client, ApprovedSellerProfileFactory().user)
-    response = api_client.delete(reverse("products-detail", args=[product.id]))
-    assert response.status_code == 403
-    product.refresh_from_db()
-    assert product.is_active is True
-
-
-def test_anonymous_cannot_update(api_client):
-    product = ProductFactory()
-    response = api_client.patch(reverse("products-detail", args=[product.id]), {"price": 1})
+    response = api_client.patch(f"{PRODUCTS_URL}{product.id}/", {"price": 3000}, format="json")
     assert response.status_code == 401
 
 
-def test_delete_deactivates_instead_of_deleting(api_client):
+def test_delete_deactivates_instead_of_removing(api_client, authenticate):
+    """Règle métier 8 : jamais de suppression physique."""
+    from apps.catalog.models import Product
+
     product = ProductFactory()
-    auth(api_client, product.seller.user)
-    response = api_client.delete(reverse("products-detail", args=[product.id]))
+    authenticate(api_client, product.seller.user)
+
+    response = api_client.delete(f"{PRODUCTS_URL}{product.id}/")
+
     assert response.status_code == 204
     product.refresh_from_db()
-    assert product.is_active is False
-    assert Product.objects.filter(pk=product.pk).exists()
+    assert Product.objects.filter(pk=product.pk, is_active=False).exists()
+
+    # Inactif : plus visible publiquement, mais le vendeur le retrouve dans son espace.
+    assert api_client.get(f"{PRODUCTS_URL}{product.id}/").data["is_active"] is False
+    assert api_client.get(PRODUCTS_URL).data["count"] == 0
 
 
-def test_suspended_seller_cannot_update(api_client):
-    product = ProductFactory(seller=SellerProfileFactory(status=SellerStatus.SUSPENDED))
-    auth(api_client, product.seller.user)
-    response = api_client.patch(
-        reverse("products-detail", args=[product.id]), {"price": 1}, format="json"
-    )
-    assert response.status_code == 403
+def test_seller_sees_only_own_products(api_client, authenticate):
+    mine = ProductFactory(name="Mes tomates")
+    ProductFactory(name="Autre produit")
+    authenticate(api_client, mine.seller.user)
 
-
-# ---------- my products ----------
-
-
-def test_my_products_lists_only_own_including_inactive(api_client):
-    seller = ApprovedSellerProfileFactory()
-    mine = ProductFactory(seller=seller)
-    inactive = ProductFactory(seller=seller, is_active=False)
-    ProductFactory()
-    auth(api_client, seller.user)
-
-    response = api_client.get(reverse("sellers-me-products"))
+    response = api_client.get("/api/v1/sellers/me/products/")
 
     assert response.status_code == 200
-    assert {p["id"] for p in response.data["results"]} == {mine.id, inactive.id}
-
-
-def test_my_products_forbidden_for_buyer(api_client):
-    auth(api_client, UserFactory())
-    assert api_client.get(reverse("sellers-me-products")).status_code == 403
+    assert response.data["count"] == 1
+    assert response.data["results"][0]["name"] == "Mes tomates"

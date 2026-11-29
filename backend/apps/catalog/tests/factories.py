@@ -1,8 +1,10 @@
+"""Fabriques de données de test pour le catalogue."""
+
 import factory
 
-from apps.accounts.models import SellerStatus
-from apps.accounts.tests.factories import SellerProfileFactory
-from apps.catalog.models import Category, CategoryType, Product, ProductImage
+from apps.accounts.tests.factories import SellerProfileFactory  # noqa: F401
+
+from ..models import Category, Product
 
 
 class CategoryFactory(factory.django.DjangoModelFactory):
@@ -10,31 +12,18 @@ class CategoryFactory(factory.django.DjangoModelFactory):
         model = Category
 
     name = factory.Sequence(lambda n: f"Catégorie {n}")
-    slug = factory.Sequence(lambda n: f"categorie-{n}")
-    category_type = CategoryType.AGRICULTURE
-
-
-class ApprovedSellerProfileFactory(SellerProfileFactory):
-    status = SellerStatus.APPROVED
+    type = Category.Type.AGRICULTURE
 
 
 class ProductFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Product
 
-    seller = factory.SubFactory(ApprovedSellerProfileFactory)
+    seller = factory.SubFactory(SellerProfileFactory)
     category = factory.SubFactory(CategoryFactory)
-    name = factory.Sequence(lambda n: f"Produit {n}")
-    description = "Produit frais d'Ambam"
+    name = "Maïs frais"
+    description = "Maïs récolté le matin."
     price = 1000
-    quantity = 10
+    unit = Product.Unit.KG
+    quantity_available = 50
     locality = "Ambam"
-
-
-class ProductImageFactory(factory.django.DjangoModelFactory):
-    class Meta:
-        model = ProductImage
-
-    product = factory.SubFactory(ProductFactory)
-    public_id = factory.Sequence(lambda n: f"agrielevage/products/img{n}")
-    url = factory.Sequence(lambda n: f"https://res.cloudinary.com/demo/img{n}.jpg")

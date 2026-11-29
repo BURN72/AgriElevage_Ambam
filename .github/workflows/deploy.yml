@@ -1,0 +1,68 @@
+name: Deploy
+
+# main    -> production (Cloudflare Pages branche "main" + Render)
+# develop -> préproduction front (Cloudflare Pages branche "develop")
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  front:
+    name: Déployer le front (Cloudflare Pages)
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - name: Publier sur Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy frontend/dist --project-name=${{ vars.CLOUDFLARE_PROJECT_NAME }} --branch=${{ github.ref_name }}
+
+  api:
+    name: Vérifier l'API (Render)
+    # Render redéploie seul quand la CI est verte (autoDeployTrigger: checksPass dans render.yaml).
+    # Ce job attend la mise en ligne puis vérifie /api/health/.
+    if: github.ref_name == 'main'
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Attendre /api/health/ (démarrage à froid ~1 min)
+        env:
+          API_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$API_URL/api/health/" || true)
+            echo "tentative $i : HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
+          done
+          echo "L'API ne répond pas après le déploiement" >&2
+          exit 1

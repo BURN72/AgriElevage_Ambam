@@ -5,28 +5,29 @@ from .models import Category, Product, ProductImage
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ["name", "category_type", "parent"]
-    list_filter = ["category_type"]
+    list_display = ("name", "slug", "type", "parent", "is_active")
+    list_filter = ("type", "is_active")
     prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name",)
 
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
-    extra = 0
+    extra = 1
 
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = [
+    list_display = (
         "name",
         "seller",
         "category",
         "price",
         "unit",
-        "quantity",
+        "quantity_available",
         "is_active",
         "is_hidden",
-    ]
-    list_filter = ["is_active", "is_hidden", "category"]
-    search_fields = ["name", "seller__farm_name"]
-    inlines = [ProductImageInline]
+    )
+    list_filter = ("is_active", "is_hidden", "unit", "category")
+    search_fields = ("name", "seller__business_name")
+    inlines = (ProductImageInline,)
