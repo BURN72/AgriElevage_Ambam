@@ -41,14 +41,20 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S0-07** : Concevoir l'architecture et le modèle de données
+- [x] **S0-07** : Concevoir l'architecture et le modèle de données
   - Côté : Back-end · Dossier : `docs/03-architecture.md`
   - Livrable : Schéma d'architecture, MCD
   - Appui : Simo
 - [ ] **S0-08** : Valider CamPay (bac à sable), lancer les demandes de compte de production et de nom d'expéditeur SMS
   - Côté : Back-end · Dossier : `docs/02-stack-technologique.md`
-  - Livrable : Note de choix technique
+  - Livrable : Note de choix technique (rédigée, section 4 du document)
   - Appui : Simo
+  - Reste à faire (manuel) :
+    - [ ] Créer le compte CamPay de démonstration et renseigner `CAMPAY_APP_USERNAME`, `CAMPAY_APP_PASSWORD`, `CAMPAY_WEBHOOK_KEY` dans `backend/.env` (jamais commité)
+    - [ ] Tester le bac à sable : un paiement « réussi » et un paiement « échoué » (MTN et Orange)
+    - [ ] Vérifier comment CamPay signe ses webhooks et le noter dans `docs/02-stack-technologique.md`
+    - [ ] Lancer la demande de compte marchand de production CamPay
+    - [ ] Lancer la demande de nom d'expéditeur SMS Orange (environ 5 jours ouvrés, 15 pour MTN)
 
 #### 🤝 Vous êtes en appui
 
@@ -69,19 +75,19 @@ _Objectif : un utilisateur peut s'inscrire et se connecter, et un vendeur peut p
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S1-03** : Permissions par rôle et sécurité de base (hachage, validation)
+- [x] **S1-03** : Permissions par rôle et sécurité de base (hachage, validation)
   - Côté : Back-end · Dossier : `backend/apps/common/ et backend/apps/accounts/`
   - Livrable : Accès contrôlés par rôle
   - Appui : Simo
-- [ ] **S1-04** : Modèles catégories, unités (kg, pièce, lot) et produits, CRUD, upload de photos
+- [x] **S1-04** : Modèles catégories, unités (kg, pièce, lot) et produits, CRUD, upload de photos
   - Côté : Back-end · Dossier : `backend/apps/catalog/`
   - Livrable : API produits
   - Appui : Simo
-- [ ] **S1-05** : Recherche et filtres du catalogue (API)
+- [x] **S1-05** : Recherche et filtres du catalogue (API)
   - Côté : Back-end · Dossier : `backend/apps/catalog/ (filters.py)`
   - Livrable : Endpoint filtré
   - Appui : —
-- [ ] **S1-06** : Documentation de l'API (Swagger/OpenAPI)
+- [x] **S1-06** : Documentation de l'API (Swagger/OpenAPI)
   - Côté : Back-end · Dossier : `backend/config/ (drf-spectacular)`
   - Livrable : Documentation interactive
   - Appui : Simo

@@ -41,11 +41,11 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S0-09** : Définir la charte graphique et les composants de base
+- [x] **S0-09** : Définir la charte graphique et les composants de base
   - Côté : Front-end · Dossier : `frontend/src/styles/ et docs/design/`
   - Livrable : Charte graphique
   - Appui : Abba
-- [ ] **S0-10** : Réaliser les wireframes et maquettes
+- [x] **S0-10** : Réaliser les wireframes et maquettes
   - Côté : Front-end · Dossier : `docs/design/`
   - Livrable : Maquettes validées
   - Appui : Abba
@@ -56,15 +56,15 @@ _Objectif : un utilisateur peut s'inscrire et se connecter, et un vendeur peut p
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S1-07** : Composants d'interface réutilisables (boutons, cartes produit, formulaires)
+- [x] **S1-07** : Composants d'interface réutilisables (boutons, cartes produit, formulaires)
   - Côté : Front-end · Dossier : `frontend/src/components/ui/`
   - Livrable : Bibliothèque de composants
   - Appui : Abba
-- [ ] **S1-08** : Page d'accueil, navigation et menu mobile
+- [x] **S1-08** : Page d'accueil, navigation et menu mobile
   - Côté : Front-end · Dossier : `frontend/src/components/layout/ et frontend/src/pages/`
   - Livrable : Accueil responsive
   - Appui : Abba
-- [ ] **S1-09** : Pages de profil vendeur et acheteur (interface)
+- [x] **S1-09** : Pages de profil vendeur et acheteur (interface)
   - Côté : Front-end · Dossier : `frontend/src/features/auth/ et frontend/src/pages/`
   - Livrable : Pages de profil
   - Appui : Abba
@@ -86,11 +86,11 @@ _Objectif : le vendeur suit son activité, l'administrateur contrôle la platefo
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S2-07** : Interface du tableau de bord vendeur
+- [x] **S2-07** : Interface du tableau de bord vendeur
   - Côté : Front-end · Dossier : `frontend/src/features/seller/dashboard/`
   - Livrable : Page tableau de bord
   - Appui : Abba
-- [ ] **S2-08** : Graphiques de suivi (ventes par produit, niveau de stock)
+- [x] **S2-08** : Graphiques de suivi (ventes par produit, niveau de stock)
   - Côté : Front-end · Dossier : `frontend/src/features/seller/dashboard/`
   - Livrable : Graphiques intégrés
   - Appui : Abba
