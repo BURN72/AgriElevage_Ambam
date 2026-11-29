@@ -73,7 +73,9 @@ describe("DashboardPage", () => {
 
   it("shows summary cards, low-stock alerts and chart titles", async () => {
     renderDashboard();
-    expect(await screen.findByText("Produits actifs")).toBeTruthy();
+    expect(await screen.findByText("Ferme Ondoua")).toBeTruthy();
+    expect(screen.getByText(/Pascal Ondoua/)).toBeTruthy();
+    expect(screen.getByText("Produits actifs")).toBeTruthy();
     expect(screen.getByText(/45[\s\u202f\u00a0]?000\s?FCFA/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Stock bas" })).toBeTruthy();
     expect(screen.getAllByText("Manioc").length).toBeGreaterThan(0);

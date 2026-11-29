@@ -4,7 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import LoginPage from "../features/auth/LoginPage";
 
 const login = vi.fn();
-vi.mock("../features/auth/AuthContext", () => ({ useAuth: () => ({ login }) }));
+const loginAsDemoSeller = vi.fn();
+vi.mock("../features/auth/AuthContext", () => ({ useAuth: () => ({ login, loginAsDemoSeller }) }));
 
 function renderPage() {
   return render(
@@ -20,6 +21,12 @@ describe("LoginPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
     expect(await screen.findByText("Le numéro de téléphone est obligatoire.")).toBeTruthy();
     expect(login).not.toHaveBeenCalled();
+  });
+
+  it("offers the demo seller entry point", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Entrer comme vendeur démo" }));
+    expect(loginAsDemoSeller).toHaveBeenCalledTimes(1);
   });
 
   it("shows the API error message on failure", async () => {

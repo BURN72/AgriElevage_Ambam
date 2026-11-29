@@ -87,7 +87,8 @@ export default function DashboardPage() {
       />
 
       <p className="rounded-control bg-info-50 p-3 text-sm text-info" role="note">
-        Données de démonstration (Sprint 2). Elles seront remplacées par vos vraies ventes au Sprint 3.
+        Données de démonstration (Sprint 2) pour le vendeur enregistré ci-dessous. Elles seront remplacées
+        par les vraies ventes au Sprint 3.
       </p>
 
       {dashboard.isPending && <Loading label="Chargement du tableau de bord…" />}
@@ -95,6 +96,13 @@ export default function DashboardPage() {
 
       {dashboard.data && (
         <>
+          <section className="rounded-card bg-surface p-4 shadow-card" aria-label="Vendeur">
+            <p className="text-sm text-ink-muted">Exploitation</p>
+            <p className="text-xl font-bold">{dashboard.data.seller.farm_name}</p>
+            <p className="text-ink-muted">
+              {dashboard.data.seller.first_name} {dashboard.data.seller.last_name} · {dashboard.data.seller.location}
+            </p>
+          </section>
           <SummaryCards summary={dashboard.data.summary} />
           <LowStockAlert items={dashboard.data.low_stock} />
 
