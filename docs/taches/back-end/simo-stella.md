@@ -41,11 +41,11 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S0-11** : Initialiser les projets back-end et front-end
+- [x] **S0-11** : Initialiser les projets back-end et front-end
   - Côté : Back-end · Dossier : `backend/`
   - Livrable : Squelettes fonctionnels
   - Appui : Nzemkam
-- [ ] **S0-12** : Configurer PostgreSQL et le fichier .env.example
+- [x] **S0-12** : Configurer PostgreSQL et le fichier .env.example
   - Côté : Back-end · Dossier : `backend/config/settings/, .env.example, docker-compose.yml`
   - Livrable : Base et configuration prêtes
   - Appui : Nzemkam
@@ -63,11 +63,11 @@ _Objectif : un utilisateur peut s'inscrire et se connecter, et un vendeur peut p
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S1-01** : Modèles utilisateurs et rôles, authentification JWT
+- [x] **S1-01** : Modèles utilisateurs et rôles, authentification JWT
   - Côté : Back-end · Dossier : `backend/apps/accounts/`
   - Livrable : API inscription et connexion
   - Appui : Nzemkam
-- [ ] **S1-02** : Profils vendeur et acheteur (API)
+- [x] **S1-02** : Profils vendeur et acheteur (API)
   - Côté : Back-end · Dossier : `backend/apps/accounts/`
   - Livrable : API profils
   - Appui : Nzemkam
