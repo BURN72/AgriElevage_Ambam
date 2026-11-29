@@ -8,10 +8,20 @@ export function getNavItems(user) {
       { to: "/connexion", label: "Connexion" },
     ];
   }
+  if (user.role === "admin") {
+    // Four entries max (wireframes). The logo still leads home.
+    return [
+      { to: "/admin/vendeurs", label: "Vendeurs" },
+      { to: "/admin/signalements", label: "Signalements" },
+      { to: "/admin/journal", label: "Journal" },
+      { to: "/profil", label: "Profil" },
+    ];
+  }
   if (user.role === "seller") {
     return [
       { to: "/", label: "Accueil", end: true },
-      { to: "/vendeur/produits", label: "Mes produits" },
+      { to: "/vendeur/tableau-de-bord", label: "Tableau" },
+      { to: "/vendeur/produits", label: "Produits" },
       { to: "/profil", label: "Profil" },
     ];
   }

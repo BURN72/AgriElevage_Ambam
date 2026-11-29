@@ -17,6 +17,11 @@ const SellerPublicPage = lazy(() => import("../pages/SellerPublicPage"));
 const MyProductsPage = lazy(() => import("../features/seller/products/MyProductsPage"));
 const NewProductPage = lazy(() => import("../features/seller/products/NewProductPage"));
 const EditProductPage = lazy(() => import("../features/seller/products/EditProductPage"));
+const DashboardPage = lazy(() => import("../features/seller/dashboard/DashboardPage"));
+
+const SellersAdminPage = lazy(() => import("../features/admin/SellersAdminPage"));
+const ReportsAdminPage = lazy(() => import("../features/admin/ReportsAdminPage"));
+const AuditLogPage = lazy(() => import("../features/admin/AuditLogPage"));
 
 const lazyPage = (Page) => (
   <Suspense fallback={<Loading />}>
@@ -24,7 +29,6 @@ const lazyPage = (Page) => (
   </Suspense>
 );
 
-// Cart and admin routes are added with their own tasks (S3-09, S2-09).
 export const router = createBrowserRouter([
   {
     element: <Layout />,
@@ -42,9 +46,18 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole roles={["seller"]} />,
         children: [
+          { path: "/vendeur/tableau-de-bord", element: lazyPage(DashboardPage) },
           { path: "/vendeur/produits", element: lazyPage(MyProductsPage) },
           { path: "/vendeur/produits/nouveau", element: lazyPage(NewProductPage) },
           { path: "/vendeur/produits/:id/modifier", element: lazyPage(EditProductPage) },
+        ],
+      },
+      {
+        element: <RequireRole roles={["admin"]} />,
+        children: [
+          { path: "/admin/vendeurs", element: lazyPage(SellersAdminPage) },
+          { path: "/admin/signalements", element: lazyPage(ReportsAdminPage) },
+          { path: "/admin/journal", element: lazyPage(AuditLogPage) },
         ],
       },
       { path: "*", element: <NotFoundPage /> },

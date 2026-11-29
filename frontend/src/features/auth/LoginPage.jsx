@@ -9,7 +9,7 @@ import { loginSchema } from "../../lib/validation";
 import { useAuth } from "./AuthContext";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginAsDemoSeller } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState("");
@@ -29,6 +29,11 @@ export default function LoginPage() {
     }
   }
 
+  function onDemoSeller() {
+    loginAsDemoSeller();
+    navigate("/vendeur/tableau-de-bord", { replace: true });
+  }
+
   return (
     <section className="mx-auto max-w-md">
       <h1 className="mb-4 text-2xl font-bold">Connexion</h1>
@@ -44,6 +49,17 @@ export default function LoginPage() {
           Se connecter
         </Button>
       </form>
+
+      <div className="mt-6 rounded-card border border-line bg-primary-50 p-4">
+        <p className="mb-3 text-sm text-primary-dark">
+          Pas encore d'API ? Essayez le compte de démonstration de <strong>Pascal Ondoua</strong> (Ferme Ondoua) pour voir le
+          tableau de bord avec des données simulées.
+        </p>
+        <Button type="button" variant="secondary" onClick={onDemoSeller}>
+          Entrer comme vendeur démo
+        </Button>
+      </div>
+
       <p className="mt-4">
         Pas encore de compte ?{" "}
         <Link to="/inscription" className="font-semibold text-primary underline">
