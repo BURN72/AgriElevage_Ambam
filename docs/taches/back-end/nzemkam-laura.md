@@ -107,23 +107,23 @@ _Objectif : le vendeur suit son activité, l'administrateur contrôle la platefo
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S2-04** : Back-office : validation des vendeurs, modération des annonces
+- [x] **S2-04** : Back-office : validation des vendeurs, modération des annonces
   - Côté : Back-end · Dossier : `backend/apps/moderation/`
   - Livrable : Module d'administration
   - Appui : Simo
-- [ ] **S2-05** : Gestion des signalements et des litiges
+- [x] **S2-05** : Gestion des signalements et des litiges
   - Côté : Back-end · Dossier : `backend/apps/moderation/`
   - Livrable : Module de signalement
   - Appui : Simo
-- [ ] **S2-06** : Journalisation et historique des actions d'administration
+- [x] **S2-06** : Journalisation et historique des actions d'administration
   - Côté : Back-end · Dossier : `backend/apps/moderation/ (AuditLog)`
   - Livrable : Journal d'audit
   - Appui : —
-- [ ] **S2-11** : Revue de sécurité (bonnes pratiques OWASP)
+- [x] **S2-11** : Revue de sécurité (bonnes pratiques OWASP)
   - Côté : Back-end · Dossier : `backend/ et docs/tests/`
   - Livrable : Rapport de sécurité
   - Appui : Bouga
-- [ ] **S2-12** : Tests unitaires et d'intégration du back-end
+- [x] **S2-12** : Tests unitaires et d'intégration du back-end
   - Côté : Back-end · Dossier : `backend/apps/*/tests/`
   - Livrable : Suite de tests automatisés
   - Appui : Mengue
