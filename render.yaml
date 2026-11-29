@@ -1,0 +1,34 @@
+# Blueprint Render : https://render.com/docs/blueprint-spec
+# Base de données : Neon (PostgreSQL gratuit), fournie via DATABASE_URL.
+services:
+  - type: web
+    name: agrielevage-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: backend
+    autoDeployTrigger: checksPass   # redéploie seulement si la CI GitHub est verte
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # preDeployCommand n'existe pas sur l'offre gratuite : on migre au démarrage.
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false      # ex. agrielevage-api.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false      # ex. https://agrielevage-ambam.pages.dev
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false      # ex. https://agrielevage-api.onrender.com
+      - key: DATABASE_URL
+        sync: false      # URL Neon (sslmode=require)
+      - key: CLOUDINARY_URL
+        sync: false
