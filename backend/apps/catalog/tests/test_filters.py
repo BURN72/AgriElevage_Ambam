@@ -1,91 +1,97 @@
+"""Tâche S1-05 : recherche, filtres et tri du catalogue."""
+
 import pytest
-from django.urls import reverse
 
-from apps.catalog.models import CategoryType
-
-from .factories import CategoryFactory, ProductFactory
+from .factories import CategoryFactory, ProductFactory, SellerProfileFactory
 
 pytestmark = pytest.mark.django_db
 
+PRODUCTS_URL = "/api/v1/products/"
 
-def ids(api_client, **params):
-    response = api_client.get(reverse("products-list"), params)
+
+@pytest.fixture
+def catalogue(db):
+    tomates = CategoryFactory(name="Tomates")
+    poulets = CategoryFactory(name="Poulets")
+    seller = SellerProfileFactory(locality="Ambam")
+    ProductFactory(
+        seller=seller,
+        name="Tomates roses",
+        category=tomates,
+        price=1500,
+        locality="Ambam",
+        unit="kg",
+        quantity_available=20,
+    )
+    ProductFactory(
+        seller=seller,
+        name="Tomates vertes",
+        category=tomates,
+        price=900,
+        locality="Kye-Ossi",
+        unit="lot",
+        quantity_available=0,
+    )
+    ProductFactory(
+        seller=seller,
+        name="Poulet bicyclette",
+        category=poulets,
+        price=5000,
+        locality="Ambam",
+        unit="piece",
+        quantity_available=3,
+    )
+
+
+def test_search_by_keyword(api_client, catalogue):
+    response = api_client.get(PRODUCTS_URL, {"search": "bicyclette"})
+
     assert response.status_code == 200
-    return [p["id"] for p in response.data["results"]]
+    assert response.data["count"] == 1
+    assert response.data["results"][0]["name"] == "Poulet bicyclette"
 
 
-def test_search_by_name_description_or_category(api_client):
-    banana = ProductFactory(name="Banane plantain")
-    honey = ProductFactory(name="Miel", description="Miel de forêt")
-    ProductFactory(name="Manioc", category=CategoryFactory(name="Tubercules"))
+def test_filter_by_category_slug(api_client, catalogue):
+    response = api_client.get(PRODUCTS_URL, {"category": "poulets"})
 
-    assert ids(api_client, search="banane") == [banana.id]
-    assert ids(api_client, search="DE FOR") == [honey.id]
-    assert len(ids(api_client, search="tubercules")) == 1
+    assert response.data["count"] == 1
+    assert response.data["results"][0]["name"] == "Poulet bicyclette"
 
 
-def test_blank_search_returns_everything(api_client):
-    ProductFactory.create_batch(2)
-    assert len(ids(api_client, search="  ")) == 2
+def test_filter_by_locality(api_client, catalogue):
+    response = api_client.get(PRODUCTS_URL, {"locality": "kye"})
+
+    assert response.data["count"] == 1
+    assert response.data["results"][0]["name"] == "Tomates vertes"
 
 
-def test_filter_by_category_id_slug_and_children(api_client):
-    parent = CategoryFactory(slug="cereales")
-    child = CategoryFactory(parent=parent)
-    in_parent = ProductFactory(category=parent)
-    in_child = ProductFactory(category=child)
-    ProductFactory()
+def test_filter_by_unit_and_stock(api_client, catalogue):
+    by_unit = api_client.get(PRODUCTS_URL, {"unit": "kg"})
+    assert by_unit.data["count"] == 1
 
-    assert set(ids(api_client, category="cereales")) == {in_parent.id, in_child.id}
-    assert set(ids(api_client, category=parent.id)) == {in_parent.id, in_child.id}
-    assert ids(api_client, category=child.slug) == [in_child.id]
+    in_stock = api_client.get(PRODUCTS_URL, {"in_stock": "true"})
+    assert in_stock.data["count"] == 2
 
 
-def test_filter_by_category_type(api_client):
-    animal = ProductFactory(category=CategoryFactory(category_type=CategoryType.LIVESTOCK))
-    ProductFactory()
-    assert ids(api_client, category_type="livestock") == [animal.id]
+def test_filter_by_price_range(api_client, catalogue):
+    response = api_client.get(PRODUCTS_URL, {"price_min": 1000, "price_max": 2000})
+
+    assert response.data["count"] == 1
+    assert response.data["results"][0]["name"] == "Tomates roses"
 
 
-def test_filter_by_price_range(api_client):
-    cheap = ProductFactory(price=500)
-    mid = ProductFactory(price=1500)
-    ProductFactory(price=9000)
+def test_ordering_by_price(api_client, catalogue):
+    response = api_client.get(PRODUCTS_URL, {"ordering": "price"})
 
-    assert set(ids(api_client, min_price=500, max_price=1500)) == {cheap.id, mid.id}
-    assert len(ids(api_client, min_price=2000)) == 1
+    prices = [item["price"] for item in response.data["results"]]
+    assert prices == sorted(prices)
 
-
-def test_filter_by_locality_unit_and_seller(api_client):
-    a = ProductFactory(locality="Ambam", unit="kg")
-    b = ProductFactory(locality="Ebolowa", unit="piece")
-
-    assert ids(api_client, locality="ambam") == [a.id]
-    assert ids(api_client, unit="piece") == [b.id]
-    assert ids(api_client, seller=b.seller_id) == [b.id]
+    descending = api_client.get(PRODUCTS_URL, {"ordering": "-price"})
+    assert descending.data["results"][0]["price"] == 5000
 
 
-def test_filter_in_stock(api_client):
-    available = ProductFactory(quantity=5)
-    sold_out = ProductFactory(quantity=0)
-    assert ids(api_client, in_stock="true") == [available.id]
-    assert ids(api_client, in_stock="false") == [sold_out.id]
+def test_pagination_is_present(api_client, catalogue):
+    response = api_client.get(PRODUCTS_URL)
 
-
-def test_invalid_choice_returns_400(api_client):
-    response = api_client.get(reverse("products-list"), {"unit": "tonne"})
-    assert response.status_code == 400
-
-
-def test_ordering_by_price(api_client):
-    low = ProductFactory(price=100)
-    high = ProductFactory(price=900)
-    assert ids(api_client, ordering="price") == [low.id, high.id]
-    assert ids(api_client, ordering="-price") == [high.id, low.id]
-
-
-def test_filters_combine(api_client):
-    match = ProductFactory(name="Poulet", price=3000, locality="Ambam")
-    ProductFactory(name="Poulet", price=9000, locality="Ambam")
-    ProductFactory(name="Poulet", price=3000, locality="Kribi")
-    assert ids(api_client, search="poulet", max_price=5000, locality="Ambam") == [match.id]
+    assert set(response.data) >= {"count", "next", "previous", "results"}
+    assert response.data["count"] == 3

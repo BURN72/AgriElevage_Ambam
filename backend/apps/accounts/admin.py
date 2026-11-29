@@ -1,19 +1,22 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
 from .models import SellerProfile, User
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
-    ordering = ["-date_joined"]
-    list_display = ["phone", "first_name", "last_name", "role", "is_active"]
-    list_filter = ["role", "is_active"]
-    search_fields = ["phone", "first_name", "last_name", "email"]
+class UserAdmin(DjangoUserAdmin):
+    list_display = ("phone", "first_name", "last_name", "role", "is_active", "date_joined")
+    list_filter = ("role", "is_active")
+    search_fields = ("phone", "first_name", "last_name", "email")
+    ordering = ("-date_joined",)
     fieldsets = (
         (None, {"fields": ("phone", "password")}),
-        ("Identité", {"fields": ("first_name", "last_name", "email", "locality", "role")}),
-        ("Droits", {"fields": ("is_active", "is_staff", "is_superuser", "groups")}),
+        ("Informations personnelles", {"fields": ("first_name", "last_name", "email", "role")}),
+        (
+            "Autorisations",
+            {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
+        ),
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = (
@@ -25,10 +28,12 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+    filter_horizontal = ("groups", "user_permissions")
 
 
 @admin.register(SellerProfile)
 class SellerProfileAdmin(admin.ModelAdmin):
-    list_display = ["farm_name", "user", "seller_type", "locality", "status"]
-    list_filter = ["status", "seller_type"]
-    search_fields = ["farm_name", "user__phone"]
+    list_display = ("business_name", "user", "locality", "status", "validated_at")
+    list_filter = ("status", "type")
+    search_fields = ("business_name", "locality", "user__phone")
+    autocomplete_fields = ("user",)

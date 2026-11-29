@@ -1,4 +1,4 @@
-"""ASGI entry point."""
+"""Point d'entrée ASGI."""
 
 import os
 

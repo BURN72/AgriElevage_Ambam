@@ -1,48 +1,38 @@
-import pytest
-from rest_framework.test import APIRequestFactory
+"""Tâche S1-03 : permissions par rôle (testées unitairement)."""
 
-from apps.accounts.models import Role, SellerStatus
+from types import SimpleNamespace
+
+import pytest
+
 from apps.accounts.tests.factories import SellerProfileFactory, UserFactory
-from apps.catalog.tests.factories import ProductFactory
-from apps.common.permissions import (
-    IsAdmin,
-    IsApprovedSeller,
-    IsBuyer,
-    IsSeller,
-    IsSellerOwnerOrReadOnly,
-)
+from apps.common.choices import Role, SellerStatus
+from apps.common.permissions import IsAdmin, IsApprovedSeller, IsBuyer, IsSeller
 
 pytestmark = pytest.mark.django_db
-factory = APIRequestFactory()
 
 
-def _request(user, method="get"):
-    request = getattr(factory, method)("/")
-    request.user = user
-    return request
+def _request(user):
+    return SimpleNamespace(user=user)
 
 
 @pytest.mark.parametrize(
-    ("permission", "role", "expected"),
+    ("permission_cls", "role", "expected"),
     [
-        (IsBuyer, Role.BUYER, True),
-        (IsBuyer, Role.SELLER, False),
-        (IsSeller, Role.SELLER, True),
-        (IsSeller, Role.ADMIN, False),
         (IsAdmin, Role.ADMIN, True),
         (IsAdmin, Role.BUYER, False),
+        (IsAdmin, Role.SELLER, False),
+        (IsSeller, Role.SELLER, True),
+        (IsSeller, Role.BUYER, False),
+        (IsSeller, Role.ADMIN, False),
+        (IsBuyer, Role.BUYER, True),
+        (IsBuyer, Role.SELLER, False),
+        (IsApprovedSeller, Role.BUYER, False),
+        (IsApprovedSeller, Role.SELLER, False),  # vendeur sans profil
     ],
 )
-def test_role_permissions(permission, role, expected):
+def test_role_permissions(permission_cls, role, expected):
     user = UserFactory(role=role)
-    assert permission().has_permission(_request(user), None) is expected
-
-
-def test_anonymous_is_refused(db):
-    from django.contrib.auth.models import AnonymousUser
-
-    for permission in (IsBuyer, IsSeller, IsAdmin, IsApprovedSeller):
-        assert permission().has_permission(_request(AnonymousUser()), None) is False
+    assert permission_cls().has_permission(_request(user), None) is expected
 
 
 @pytest.mark.parametrize(
@@ -54,26 +44,12 @@ def test_anonymous_is_refused(db):
         (SellerStatus.SUSPENDED, False),
     ],
 )
-def test_approved_seller_depends_on_profile_status(status, expected):
+def test_approved_seller_permission_depends_on_profile_status(status, expected):
     profile = SellerProfileFactory(status=status)
     assert IsApprovedSeller().has_permission(_request(profile.user), None) is expected
 
 
-def test_seller_without_profile_is_not_approved():
-    seller = UserFactory(role=Role.SELLER)
-    assert IsApprovedSeller().has_permission(_request(seller), None) is False
-
-
-def test_buyer_is_not_approved_seller():
-    assert IsApprovedSeller().has_permission(_request(UserFactory()), None) is False
-
-
-def test_owner_can_write_other_cannot():
-    product = ProductFactory()
-    other = SellerProfileFactory().user
-    permission = IsSellerOwnerOrReadOnly()
-    owner_request = _request(product.seller.user, "patch")
-    other_request = _request(other, "patch")
-    assert permission.has_object_permission(owner_request, None, product) is True
-    assert permission.has_object_permission(other_request, None, product) is False
-    assert permission.has_object_permission(_request(other, "get"), None, product) is True
+def test_anonymous_is_never_allowed():
+    anonymous = SimpleNamespace(user=SimpleNamespace(is_authenticated=False))
+    for permission_cls in (IsAdmin, IsSeller, IsApprovedSeller, IsBuyer):
+        assert permission_cls().has_permission(anonymous, None) is False

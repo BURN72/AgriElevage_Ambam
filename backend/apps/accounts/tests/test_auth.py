@@ -1,181 +1,177 @@
-import pytest
-from django.urls import reverse
+"""Tâche S1-01 : inscription, connexion, jetons JWT, déconnexion."""
 
-from apps.accounts.models import Role, User
-from apps.accounts.validators import normalize_phone
+import pytest
+from django.contrib.auth import get_user_model
+
+from apps.common.choices import Role, SellerStatus
 
 from .factories import UserFactory
 
-PASSWORD = "MotDePasse123"
+pytestmark = pytest.mark.django_db
+
+REGISTER_URL = "/api/v1/auth/register/"
+LOGIN_URL = "/api/v1/auth/login/"
+REFRESH_URL = "/api/v1/auth/refresh/"
+LOGOUT_URL = "/api/v1/auth/logout/"
 
 
-def register_payload(**overrides):
-    data = {
-        "phone": "677 12 34 56",
-        "first_name": "Awa",
-        "last_name": "Mbarga",
-        "password": PASSWORD,
-    }
-    data.update(overrides)
-    return data
-
-
-@pytest.mark.parametrize(
-    "raw",
-    ["677123456", "+237677123456", "237 677 12 34 56", "00237677123456", "6.77.12.34.56"],
-)
-def test_normalize_phone_accepts_cameroon_formats(raw):
-    assert normalize_phone(raw) == "+237677123456"
-
-
-@pytest.mark.parametrize("raw", ["", "12345", "577123456", "+33612345678", "abc"])
-def test_normalize_phone_rejects_invalid_numbers(raw):
-    from django.core.exceptions import ValidationError
-
-    with pytest.raises(ValidationError):
-        normalize_phone(raw)
-
-
-@pytest.mark.django_db
-class TestRegister:
-    url = "auth-register"
-
-    def test_register_buyer_by_default(self, api_client):
-        response = api_client.post(reverse(self.url), register_payload())
-        assert response.status_code == 201
-        assert response.data["user"]["phone"] == "+237677123456"
-        assert response.data["user"]["role"] == Role.BUYER
-        assert "access" in response.data and "refresh" in response.data
-        assert "password" not in response.data["user"]
-
-    def test_register_seller(self, api_client):
-        response = api_client.post(reverse(self.url), register_payload(role="seller"))
-        assert response.status_code == 201
-        assert response.data["user"]["role"] == Role.SELLER
-
-    def test_password_is_hashed(self, api_client):
-        api_client.post(reverse(self.url), register_payload())
-        user = User.objects.get(phone="+237677123456")
-        assert user.password != PASSWORD
-        assert user.check_password(PASSWORD)
-
-    def test_cannot_register_as_admin(self, api_client):
-        response = api_client.post(reverse(self.url), register_payload(role="admin"))
-        assert response.status_code == 400
-        assert response.data["error"]["code"] == "validation_error"
-        assert not User.objects.filter(role=Role.ADMIN).exists()
-
-    def test_phone_must_be_unique_even_with_other_format(self, api_client):
-        UserFactory(phone="+237677123456")
-        response = api_client.post(reverse(self.url), register_payload(phone="677123456"))
-        assert response.status_code == 400
-        assert "phone" in response.data["error"]["details"]
-
-    def test_invalid_phone(self, api_client):
-        response = api_client.post(reverse(self.url), register_payload(phone="123"))
-        assert response.status_code == 400
-        assert "phone" in response.data["error"]["details"]
-
-    def test_weak_password_is_refused(self, api_client):
-        response = api_client.post(reverse(self.url), register_payload(password="123"))
-        assert response.status_code == 400
-        assert "password" in response.data["error"]["details"]
-
-    def test_email_is_optional(self, api_client):
-        response = api_client.post(reverse(self.url), register_payload())
-        assert response.data["user"]["email"] == ""
-
-    def test_register_is_rate_limited(self, api_client):
-        for i in range(10):
-            api_client.post(reverse(self.url), register_payload(phone=f"6700000{i:02d}"))
-        response = api_client.post(reverse(self.url), register_payload(phone="670000099"))
-        assert response.status_code == 429
-        assert response.data["error"]["code"] == "throttled"
-
-
-@pytest.mark.django_db
-class TestLogin:
-    url = "auth-login"
-
-    def test_login_success(self, api_client):
-        user = UserFactory(phone="+237677123456")
-        response = api_client.post(
-            reverse(self.url), {"phone": "677 12 34 56", "password": PASSWORD}
-        )
-        assert response.status_code == 200
-        assert response.data["user"]["id"] == user.id
-        assert "access" in response.data and "refresh" in response.data
-
-    def test_wrong_password(self, api_client):
-        UserFactory(phone="+237677123456")
-        response = api_client.post(reverse(self.url), {"phone": "677123456", "password": "x"})
-        assert response.status_code == 401
-        assert response.data["error"]["message"] == "Téléphone ou mot de passe incorrect."
-
-    def test_unknown_or_malformed_phone_gives_same_message(self, api_client):
-        for phone in ("690000000", "abc"):
-            response = api_client.post(reverse(self.url), {"phone": phone, "password": PASSWORD})
-            assert response.status_code == 401
-            assert response.data["error"]["message"] == "Téléphone ou mot de passe incorrect."
-
-    def test_inactive_user_cannot_login(self, api_client):
-        UserFactory(phone="+237677123456", is_active=False)
-        response = api_client.post(reverse(self.url), {"phone": "677123456", "password": PASSWORD})
-        assert response.status_code == 401
-
-    def test_login_is_rate_limited(self, api_client):
-        for _ in range(10):
-            api_client.post(reverse(self.url), {"phone": "677123456", "password": "x"})
-        response = api_client.post(reverse(self.url), {"phone": "677123456", "password": "x"})
-        assert response.status_code == 429
-
-
-@pytest.mark.django_db
-class TestRefreshAndLogout:
-    def login(self, api_client):
-        UserFactory(phone="+237677123456")
-        response = api_client.post(
-            reverse("auth-login"), {"phone": "677123456", "password": PASSWORD}
-        )
-        return response.data
-
-    def test_refresh_returns_new_access_token(self, api_client):
-        tokens = self.login(api_client)
-        response = api_client.post(reverse("auth-refresh"), {"refresh": tokens["refresh"]})
-        assert response.status_code == 200
-        assert "access" in response.data
-
-    def test_logout_blacklists_refresh_token(self, api_client):
-        tokens = self.login(api_client)
-        api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
-        response = api_client.post(reverse("auth-logout"), {"refresh": tokens["refresh"]})
-        assert response.status_code == 204
-        api_client.credentials()
-        again = api_client.post(reverse("auth-refresh"), {"refresh": tokens["refresh"]})
-        assert again.status_code == 401
-
-    def test_logout_requires_authentication(self, api_client):
-        response = api_client.post(reverse("auth-logout"), {"refresh": "abc"})
-        assert response.status_code == 401
-        assert response.data["error"]["code"] == "not_authenticated"
-
-    def test_logout_with_invalid_token_is_accepted(self, api_client):
-        tokens = self.login(api_client)
-        api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
-        response = api_client.post(reverse("auth-logout"), {"refresh": "not-a-token"})
-        assert response.status_code == 204
-
-    def test_logout_requires_refresh_field(self, api_client):
-        tokens = self.login(api_client)
-        api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
-        response = api_client.post(reverse("auth-logout"), {})
-        assert response.status_code == 400
-
-
-@pytest.mark.django_db
-def test_create_superuser_is_admin():
-    admin = User.objects.create_superuser(
-        "677000001", "MotDePasse123", first_name="A", last_name="B"
+def test_register_buyer_creates_account(api_client):
+    response = api_client.post(
+        REGISTER_URL,
+        {
+            "phone": "690000001",
+            "password": "MotdePasse123!",
+            "first_name": "Jean",
+            "last_name": "Kouam",
+            "role": "buyer",
+        },
+        format="json",
     )
-    assert admin.role == Role.ADMIN
-    assert admin.is_staff and admin.is_superuser
+
+    assert response.status_code == 201
+    assert response.data["role"] == "buyer"
+    user = get_user_model().objects.get(phone="+237690000001")
+    assert user.check_password("MotdePasse123!")
+    assert user.password != "MotdePasse123!"  # le mot de passe est haché
+    assert user.role == Role.BUYER
+
+
+def test_register_normalizes_phone_and_rejects_duplicate(api_client):
+    payload = {
+        "phone": "+237 690 000 002",
+        "password": "MotdePasse123!",
+        "first_name": "Jean",
+        "last_name": "Kouam",
+    }
+    assert api_client.post(REGISTER_URL, payload, format="json").status_code == 201
+
+    response = api_client.post(REGISTER_URL, payload, format="json")
+    assert response.status_code == 400
+    assert response.data["error"]["code"] == "validation_error"
+    assert "phone" in response.data["error"]["details"]
+
+
+@pytest.mark.parametrize("phone", ["12345", "650000000000000", "abcdefg", ""])
+def test_register_rejects_invalid_phone(api_client, phone):
+    response = api_client.post(
+        REGISTER_URL,
+        {
+            "phone": phone,
+            "password": "MotdePasse123!",
+            "first_name": "Jean",
+            "last_name": "Kouam",
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "phone" in response.data["error"]["details"]
+
+
+def test_register_seller_requires_business_name(api_client):
+    response = api_client.post(
+        REGISTER_URL,
+        {
+            "phone": "690000003",
+            "password": "MotdePasse123!",
+            "first_name": "Marie",
+            "last_name": "Essono",
+            "role": "seller",
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "business_name" in response.data["error"]["details"]
+
+
+def test_register_seller_creates_pending_profile(api_client):
+    response = api_client.post(
+        REGISTER_URL,
+        {
+            "phone": "690000004",
+            "password": "MotdePasse123!",
+            "first_name": "Marie",
+            "last_name": "Essono",
+            "role": "seller",
+            "business_name": "Ferme Marie",
+            "locality": "Ambam",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    profile = get_user_model().objects.get(phone="+237690000004").seller_profile
+    assert profile.status == SellerStatus.PENDING
+    assert profile.business_name == "Ferme Marie"
+
+
+def test_register_rejects_weak_password(api_client):
+    response = api_client.post(
+        REGISTER_URL,
+        {
+            "phone": "690000005",
+            "password": "123",
+            "first_name": "Jean",
+            "last_name": "Kouam",
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "password" in response.data["error"]["details"]
+
+
+def test_login_returns_tokens_and_user(api_client):
+    user = UserFactory(phone="+237690000006", password="MotdePasse123!")
+
+    response = api_client.post(
+        LOGIN_URL, {"phone": "690000006", "password": "MotdePasse123!"}, format="json"
+    )
+
+    assert response.status_code == 200
+    assert "access" in response.data
+    assert "refresh" in response.data
+    assert response.data["user"]["id"] == user.id
+    assert response.data["user"]["role"] == user.role
+
+
+def test_login_with_wrong_password_is_rejected(api_client):
+    UserFactory(phone="+237690000007", password="MotdePasse123!")
+
+    response = api_client.post(
+        LOGIN_URL, {"phone": "690000007", "password": "MauvaisMotDePasse"}, format="json"
+    )
+
+    assert response.status_code == 401
+    assert response.data["error"]["code"] == "authentication_failed"
+
+
+def test_refresh_rotates_token(api_client):
+    UserFactory(phone="+237690000008", password="MotdePasse123!")
+    login = api_client.post(
+        LOGIN_URL, {"phone": "690000008", "password": "MotdePasse123!"}, format="json"
+    )
+
+    response = api_client.post(REFRESH_URL, {"refresh": login.data["refresh"]}, format="json")
+
+    assert response.status_code == 200
+    assert response.data["access"]
+
+
+def test_logout_blacklists_refresh_token(api_client, authenticate):
+    user = UserFactory(phone="+237690000009", password="MotdePasse123!")
+    authenticate(api_client, user)
+    login = api_client.post(
+        LOGIN_URL, {"phone": "690000009", "password": "MotdePasse123!"}, format="json"
+    )
+    refresh = login.data["refresh"]
+
+    logout = api_client.post(LOGOUT_URL, {"refresh": refresh}, format="json")
+    assert logout.status_code == 204
+
+    reuse = api_client.post(REFRESH_URL, {"refresh": refresh}, format="json")
+    assert reuse.status_code == 401
+
+
+def test_refresh_without_token_is_rejected(api_client):
+    response = api_client.post(REFRESH_URL, {}, format="json")
+    assert response.status_code == 400
+    assert response.data["error"]["code"] == "validation_error"

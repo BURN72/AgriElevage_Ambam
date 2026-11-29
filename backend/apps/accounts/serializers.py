@@ -1,132 +1,136 @@
-"""Serializers for registration, login and the user representation."""
+"""Sérialiseurs des comptes : inscription, connexion, profils."""
 
 from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
-from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from . import services
-from .models import Role, SellerProfile, User
-from .validators import normalize_phone
+from apps.common.choices import Role
+
+from .models import SellerProfile, User
+from .services import create_account, normalize_phone
 
 
-def clean_phone(value, exclude_pk=None):
-    """Normalize a phone number and make sure no other account uses it."""
-    try:
-        phone = normalize_phone(value)
-    except DjangoValidationError as exc:
-        raise serializers.ValidationError(exc.messages) from exc
-    others = User.objects.filter(phone=phone)
-    if exclude_pk is not None:
-        others = others.exclude(pk=exclude_pk)
-    if others.exists():
-        raise serializers.ValidationError("Ce numéro est déjà utilisé.")
-    return phone
+class UserSummarySerializer(serializers.ModelSerializer):
+    """Résumé d'un compte renvoyé par l'API."""
 
-
-class UserSerializer(serializers.ModelSerializer):
-    """Public representation of the connected user (read only)."""
+    full_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = User
-        fields = [
+        fields = ("id", "phone", "email", "first_name", "last_name", "full_name", "role")
+        read_only_fields = ("id", "phone", "role")
+
+
+class RegisterSerializer(serializers.Serializer):
+    """Création d'un compte acheteur ou vendeur (POST /auth/register/)."""
+
+    phone = serializers.CharField(max_length=20)
+    password = serializers.CharField(write_only=True, min_length=8, max_length=128)
+    first_name = serializers.CharField(max_length=100)
+    last_name = serializers.CharField(max_length=100)
+    email = serializers.EmailField(required=False, allow_blank=True, default="")
+    role = serializers.ChoiceField(choices=(Role.BUYER, Role.SELLER), default=Role.BUYER)
+    business_name = serializers.CharField(
+        max_length=150,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Obligatoire si le rôle est « vendeur ».",
+    )
+    locality = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
+
+    def validate_phone(self, value: str) -> str:
+        phone = normalize_phone(value)
+        if User.objects.filter(phone=phone).exists():
+            raise serializers.ValidationError("Un compte existe déjà avec ce numéro.")
+        return phone
+
+    def validate_password(self, value: str) -> str:
+        validate_password(value)
+        return value
+
+    def validate(self, attrs: dict) -> dict:
+        if attrs.get("role") == Role.SELLER and not attrs.get("business_name", "").strip():
+            raise serializers.ValidationError(
+                {"business_name": ["Le nom de l'exploitation est obligatoire pour un vendeur."]}
+            )
+        return attrs
+
+    def create(self, validated_data: dict) -> User:
+        return create_account(
+            phone=validated_data["phone"],
+            password=validated_data["password"],
+            first_name=validated_data["first_name"],
+            last_name=validated_data["last_name"],
+            role=validated_data["role"],
+            email=validated_data.get("email") or None,
+            business_name=validated_data.get("business_name", "").strip() or None,
+            locality=validated_data.get("locality", "").strip(),
+        )
+
+
+class LoginSerializer(TokenObtainPairSerializer):
+    """Connexion par numéro de téléphone + mot de passe (POST /auth/login/)."""
+
+    def validate(self, attrs: dict) -> dict:
+        # Le client peut envoyer « 650000000 » : on le ramène au format stocké.
+        raw_phone = attrs.get(User.USERNAME_FIELD, "")
+        attrs[User.USERNAME_FIELD] = normalize_phone(raw_phone)
+        data = super().validate(attrs)
+        data["user"] = UserSummarySerializer(self.user).data
+        return data
+
+
+class LogoutSerializer(serializers.Serializer):
+    """Invalidation du jeton de rafraîchissement (POST /auth/logout/)."""
+
+    refresh = serializers.CharField()
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    """Consultation et modification de son profil (GET, PATCH /users/me/)."""
+
+    full_name = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = User
+        fields = (
             "id",
             "phone",
             "email",
             "first_name",
             "last_name",
-            "locality",
+            "full_name",
             "role",
             "date_joined",
-        ]
-        read_only_fields = fields
-
-
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, style={"input_type": "password"})
-    role = serializers.ChoiceField(choices=[Role.BUYER, Role.SELLER], default=Role.BUYER)
-
-    class Meta:
-        model = User
-        fields = ["phone", "email", "first_name", "last_name", "role", "password"]
-        extra_kwargs = {
-            "phone": {"validators": []},  # uniqueness is checked in validate_phone
-            "email": {"required": False},
-        }
-
-    def validate_phone(self, value):
-        return clean_phone(value)
-
-    def validate(self, attrs):
-        user = User(**{k: v for k, v in attrs.items() if k != "password"})
-        try:
-            validate_password(attrs["password"], user=user)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError({"password": list(exc.messages)}) from exc
-        return attrs
-
-    def create(self, validated_data):
-        return services.register_user(**validated_data)
-
-
-class UserUpdateSerializer(serializers.ModelSerializer):
-    """Fields a user may change on their own profile (role is never editable)."""
-
-    class Meta:
-        model = User
-        fields = ["phone", "email", "first_name", "last_name", "locality"]
-        extra_kwargs = {"phone": {"validators": []}}
-
-    def validate_phone(self, value):
-        return clean_phone(value, exclude_pk=self.instance.pk)
+        )
+        read_only_fields = ("id", "phone", "role", "date_joined")
 
 
 class SellerProfileSerializer(serializers.ModelSerializer):
-    """Private profile of the seller (status is managed by administrators)."""
+    """Profil vendeur consulté et modifié par son propriétaire (GET, PATCH /sellers/me/)."""
+
+    user = UserSummarySerializer(read_only=True)
 
     class Meta:
         model = SellerProfile
-        fields = [
+        fields = (
             "id",
-            "farm_name",
-            "seller_type",
+            "user",
+            "business_name",
+            "type",
             "locality",
             "description",
             "status",
             "validated_at",
-        ]
-        read_only_fields = ["id", "status", "validated_at"]
+            "created_at",
+        )
+        read_only_fields = ("id", "user", "status", "validated_at", "created_at")
 
 
 class SellerPublicSerializer(serializers.ModelSerializer):
-    """Public profile: no phone number, no internal status."""
+    """Profil public d'un vendeur (GET /sellers/{id}/)."""
 
     class Meta:
         model = SellerProfile
-        fields = ["id", "farm_name", "seller_type", "locality", "description"]
-        read_only_fields = fields
-
-
-class LoginSerializer(TokenObtainPairSerializer):
-    """Login with phone + password; returns the tokens and the user."""
-
-    default_error_messages = {
-        "no_active_account": "Téléphone ou mot de passe incorrect.",
-    }
-
-    def validate(self, attrs):
-        try:
-            attrs["phone"] = normalize_phone(attrs.get("phone"))
-        except DjangoValidationError:
-            # Same message as a wrong password: do not reveal which part is wrong.
-            raise AuthenticationFailed(
-                self.error_messages["no_active_account"], "no_active_account"
-            ) from None
-        data = super().validate(attrs)
-        data["user"] = UserSerializer(self.user).data
-        return data
-
-
-class LogoutSerializer(serializers.Serializer):
-    refresh = serializers.CharField()
+        fields = ("id", "business_name", "type", "locality", "description", "validated_at")

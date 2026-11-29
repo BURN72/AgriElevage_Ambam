@@ -1,138 +1,106 @@
-"""Authentication views (thin: logic lives in services.py)."""
+"""Vues des comptes : elles restent fines, la logique métier est dans services.py."""
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from . import services
-from .models import SellerProfile, SellerStatus
-from .permissions import IsSeller
+from apps.common.choices import SellerStatus
+from apps.common.permissions import IsSeller
+
+from .models import SellerProfile, User
 from .serializers import (
     LoginSerializer,
     LogoutSerializer,
+    ProfileSerializer,
     RegisterSerializer,
     SellerProfileSerializer,
     SellerPublicSerializer,
-    UserSerializer,
-    UserUpdateSerializer,
+    UserSummarySerializer,
 )
 
 
-class RegisterView(APIView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
+@extend_schema(tags=["Authentification"])
+class RegisterView(generics.CreateAPIView):
+    """POST /auth/register/ — Créer un compte acheteur ou vendeur (public)."""
+
+    serializer_class = RegisterSerializer
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "register"
 
-    @extend_schema(
-        request=RegisterSerializer,
-        responses={201: UserSerializer},
-        summary="Créer un compte",
-        tags=["Auth"],
-    )
-    def post(self, request):
-        serializer = RegisterSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        data = {"user": UserSerializer(user).data, **services.issue_tokens(user)}
-        return Response(data, status=status.HTTP_201_CREATED)
+    @extend_schema(responses={201: UserSummarySerializer})
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
 
 
+@extend_schema(tags=["Authentification"])
 class LoginView(TokenObtainPairView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
+    """POST /auth/login/ — Obtenir les jetons JWT (public)."""
+
     serializer_class = LoginSerializer
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "login"
 
-    @extend_schema(summary="Obtenir les jetons", tags=["Auth"])
-    def post(self, request, *args, **kwargs):
-        return super().post(request, *args, **kwargs)
 
-
+@extend_schema(tags=["Authentification"])
 class RefreshView(TokenRefreshView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
-
-    @extend_schema(summary="Rafraîchir le jeton d'accès", tags=["Auth"])
-    def post(self, request, *args, **kwargs):
-        return super().post(request, *args, **kwargs)
+    """POST /auth/refresh/ — Rafraîchir le jeton d'accès (public)."""
 
 
+@extend_schema(tags=["Authentification"])
 class LogoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    """POST /auth/logout/ — Invalider le jeton de rafraîchissement (connecté)."""
 
-    @extend_schema(
-        request=LogoutSerializer,
-        responses={204: None},
-        summary="Invalider le jeton de rafraîchissement",
-        tags=["Auth"],
-    )
+    @extend_schema(request=LogoutSerializer, responses={204: None})
     def post(self, request):
         serializer = LogoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        # An already invalid token means the user is effectively logged out.
-        services.blacklist_refresh_token(serializer.validated_data["refresh"])
+        try:
+            RefreshToken(serializer.validated_data["refresh"]).blacklist()
+        except Exception:  # jeton déjà invalide ou expiré
+            raise ValidationError({"refresh": ["Jeton invalide ou déjà expiré."]}) from None
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(tags=["Profils"])
 class MeView(generics.RetrieveUpdateAPIView):
-    """Read or update the profile of the connected user."""
+    """GET, PATCH /users/me/ — Consulter ou modifier son profil."""
 
-    permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "patch", "head", "options"]
+    serializer_class = ProfileSerializer
 
-    def get_serializer_class(self):
-        return UserUpdateSerializer if self.request.method == "PATCH" else UserSerializer
-
-    def get_object(self):
+    def get_object(self) -> User:
         return self.request.user
 
-    @extend_schema(
-        request=UserUpdateSerializer,
-        responses=UserSerializer,
-        summary="Modifier mon profil",
-        tags=["Profils"],
-    )
-    def patch(self, request, *args, **kwargs):
-        serializer = UserUpdateSerializer(request.user, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(UserSerializer(request.user).data)
 
-    @extend_schema(summary="Consulter mon profil", tags=["Profils"])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
-
+@extend_schema(tags=["Profils"])
+@extend_schema_view(
+    get=extend_schema(summary="Consulter mon profil vendeur"),
+    patch=extend_schema(summary="Modifier mon profil vendeur"),
+)
 class SellerMeView(generics.RetrieveUpdateAPIView):
-    """Read or update the profile of the connected seller."""
+    """GET, PATCH /sellers/me/ — Profil vendeur (vendeur)."""
 
-    permission_classes = [IsSeller]
     serializer_class = SellerProfileSerializer
-    http_method_names = ["get", "patch", "head", "options"]
+    permission_classes = (IsSeller,)
 
-    def get_object(self):
-        return services.get_or_create_seller_profile(self.request.user)
-
-    @extend_schema(summary="Consulter mon profil vendeur", tags=["Profils"])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
-    @extend_schema(summary="Modifier mon profil vendeur", tags=["Profils"])
-    def patch(self, request, *args, **kwargs):
-        return super().patch(request, *args, **kwargs)
+    def get_object(self) -> SellerProfile:
+        try:
+            return self.request.user.seller_profile
+        except SellerProfile.DoesNotExist:
+            raise NotFound("Aucun profil vendeur n'est associé à ce compte.") from None
 
 
+@extend_schema(tags=["Profils"])
 class SellerPublicView(generics.RetrieveAPIView):
-    """Public profile of an approved seller."""
+    """GET /sellers/{id}/ — Profil public d'un vendeur validé (public)."""
 
-    permission_classes = [AllowAny]
-    authentication_classes = []
     serializer_class = SellerPublicSerializer
+    permission_classes = (AllowAny,)
     queryset = SellerProfile.objects.filter(status=SellerStatus.APPROVED)
-
-    @extend_schema(summary="Profil public d'un vendeur", tags=["Profils"])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
