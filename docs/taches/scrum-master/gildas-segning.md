@@ -41,33 +41,35 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S0-01** : Rédiger la vision, les user stories et le backlog initial
+- [x] **S0-01** : Rédiger la vision, les user stories et le backlog initial
   - Côté : Gestion de projet · Dossier : `docs/`
-  - Livrable : Product backlog priorisé
+  - Livrable : Product backlog priorisé (`docs/08-backlog.md`)
   - Appui : Souop
-- [ ] **S0-04** : Définir la Definition of Done et les conventions Git
+- [x] **S0-04** : Définir la Definition of Done et les conventions Git
   - Côté : Gestion de projet · Dossier : `docs/ et .github/`
-  - Livrable : Document de conventions
+  - Livrable : Document de conventions (`CONTRIBUTING.md`)
   - Appui : Nzemkam
-- [ ] **S0-05** : Créer le dépôt GitHub, les branches, l'intégration continue
+- [x] **S0-05** : Créer le dépôt GitHub, les branches, l'intégration continue
   - Côté : Gestion de projet · Dossier : `.github/workflows/`
-  - Livrable : Dépôt configuré
+  - Livrable : Dépôt configuré (CI lint + tests + build)
   - Appui : Nzemkam
-- [ ] **S0-06** : Identifier les risques et préparer un plan de mitigation
+- [x] **S0-06** : Identifier les risques et préparer un plan de mitigation
   - Côté : Gestion de projet · Dossier : `docs/`
-  - Livrable : Registre des risques
+  - Livrable : Registre des risques (`docs/09-registre-des-risques.md`)
   - Appui : Nzemkam
-- [ ] **S0-14** : Rédiger le README
+- [x] **S0-14** : Rédiger le README
   - Côté : Gestion de projet · Dossier : `README.md`
   - Livrable : README.md
   - Appui : —
 
 #### 🤝 Vous êtes en appui
 
-- [ ] **S0-02** : Finaliser l'étude de marché, le persona et l'analyse de la concurrence
-  - Responsable : Souop · Côté : Client · Livrable : Dossier d'étude de marché
-- [ ] **S0-03** : Recueillir et valider les besoins des utilisateurs
-  - Responsable : Souop · Côté : Client · Livrable : Liste de besoins validée
+- [x] **S0-02** : Finaliser l'étude de marché, le persona et l'analyse de la concurrence
+  - Responsable : Souop · Côté : Client · Livrable : Dossier d'étude de marché (`docs/07-etude-de-marche.md`)
+  - Note : structure et concurrents prêts ; entretiens terrain + validation finale à Souop
+- [x] **S0-03** : Recueillir et valider les besoins des utilisateurs
+  - Responsable : Souop · Côté : Client · Livrable : Liste de besoins (`docs/10-besoins-utilisateurs.md`)
+  - Note : liste proposée ; visa client encore à signer
 
 ### Sprint 1 : Comptes et catalogue
 
