@@ -11,7 +11,8 @@ export function getNavItems(user) {
   if (user.role === "seller") {
     return [
       { to: "/", label: "Accueil", end: true },
-      { to: "/vendeur/produits", label: "Mes produits" },
+      { to: "/vendeur/tableau-de-bord", label: "Tableau" },
+      { to: "/vendeur/produits", label: "Produits" },
       { to: "/profil", label: "Profil" },
     ];
   }

@@ -86,11 +86,11 @@ _Objectif : le vendeur suit son activité, l'administrateur contrôle la platefo
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S2-07** : Interface du tableau de bord vendeur
+- [x] **S2-07** : Interface du tableau de bord vendeur
   - Côté : Front-end · Dossier : `frontend/src/features/seller/dashboard/`
   - Livrable : Page tableau de bord
   - Appui : Abba
-- [ ] **S2-08** : Graphiques de suivi (ventes par produit, niveau de stock)
+- [x] **S2-08** : Graphiques de suivi (ventes par produit, niveau de stock)
   - Côté : Front-end · Dossier : `frontend/src/features/seller/dashboard/`
   - Livrable : Graphiques intégrés
   - Appui : Abba

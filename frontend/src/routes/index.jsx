@@ -17,6 +17,7 @@ const SellerPublicPage = lazy(() => import("../pages/SellerPublicPage"));
 const MyProductsPage = lazy(() => import("../features/seller/products/MyProductsPage"));
 const NewProductPage = lazy(() => import("../features/seller/products/NewProductPage"));
 const EditProductPage = lazy(() => import("../features/seller/products/EditProductPage"));
+const DashboardPage = lazy(() => import("../features/seller/dashboard/DashboardPage"));
 
 const lazyPage = (Page) => (
   <Suspense fallback={<Loading />}>
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole roles={["seller"]} />,
         children: [
+          { path: "/vendeur/tableau-de-bord", element: lazyPage(DashboardPage) },
           { path: "/vendeur/produits", element: lazyPage(MyProductsPage) },
           { path: "/vendeur/produits/nouveau", element: lazyPage(NewProductPage) },
           { path: "/vendeur/produits/:id/modifier", element: lazyPage(EditProductPage) },

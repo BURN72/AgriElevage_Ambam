@@ -37,7 +37,7 @@ describe("getNavItems", () => {
   });
 
   it("gives sellers their products and profile", () => {
-    expect(labels({ role: "seller" })).toEqual(["Accueil", "Mes produits", "Profil"]);
+    expect(labels({ role: "seller" })).toEqual(["Accueil", "Tableau", "Produits", "Profil"]);
   });
 
   it("never exceeds four entries (wireframes)", () => {
