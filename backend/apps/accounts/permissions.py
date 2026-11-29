@@ -1,13 +1,5 @@
-from rest_framework.permissions import BasePermission
+"""Kept for backward compatibility: permissions now live in apps.common.permissions."""
 
-from .models import Role
+from apps.common.permissions import IsSeller
 
-
-class IsSeller(BasePermission):
-    """Allow only authenticated users with the seller role."""
-
-    message = "Cette action est réservée aux vendeurs."
-
-    def has_permission(self, request, view):
-        user = request.user
-        return bool(user and user.is_authenticated and user.role == Role.SELLER)
+__all__ = ["IsSeller"]

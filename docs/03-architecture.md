@@ -150,8 +150,8 @@ Préfixe : `/api/v1/`. Format : JSON. Authentification : en-tête `Authorization
 | Catalogue | GET | `/products/` | Lister avec recherche, filtres, tri, pagination | Public |
 | Catalogue | POST | `/products/` | Publier un produit | Vendeur validé |
 | Catalogue | GET | `/products/{id}/` | Détail d'un produit | Public |
-| Catalogue | PATCH, DELETE | `/products/{id}/` | Modifier ou supprimer | Vendeur propriétaire |
-| Catalogue | POST, DELETE | `/products/{id}/images/` | Ajouter ou retirer une photo | Vendeur propriétaire |
+| Catalogue | PATCH, DELETE | `/products/{id}/` | Modifier ou retirer (DELETE désactive le produit, jamais de suppression physique) | Vendeur propriétaire |
+| Catalogue | POST, DELETE | `/products/{id}/images/` | Ajouter une photo (5 Mo, 5 max) ou retirer (`?image_id=`) | Vendeur propriétaire |
 | Catalogue | GET | `/sellers/me/products/` | Mes produits | Vendeur |
 | Catalogue | GET | `/market-prices/` | Prix du marché (optionnel) | Public |
 | Commandes | POST | `/orders/` | Créer une commande | Acheteur |
