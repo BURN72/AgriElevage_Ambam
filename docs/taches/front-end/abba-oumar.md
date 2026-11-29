@@ -41,7 +41,7 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S0-11** : Initialiser les projets back-end et front-end
+- [x] **S0-11** : Initialiser les projets back-end et front-end
   - Côté : Front-end · Dossier : `frontend/`
   - Livrable : Squelettes fonctionnels
   - Appui : Nzemkam
@@ -59,19 +59,19 @@ _Objectif : un utilisateur peut s'inscrire et se connecter, et un vendeur peut p
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S1-10** : Pages d'inscription et de connexion
+- [x] **S1-10** : Pages d'inscription et de connexion
   - Côté : Front-end · Dossier : `frontend/src/features/auth/`
   - Livrable : Écrans fonctionnels
   - Appui : Angue
-- [ ] **S1-11** : Catalogue, fiche produit, recherche et filtres (interface)
+- [x] **S1-11** : Catalogue, fiche produit, recherche et filtres (interface)
   - Côté : Front-end · Dossier : `frontend/src/features/catalog/`
   - Livrable : Pages catalogue
   - Appui : Angue
-- [ ] **S1-12** : Formulaire de publication de produit (vendeur)
+- [x] **S1-12** : Formulaire de publication de produit (vendeur)
   - Côté : Front-end · Dossier : `frontend/src/features/seller/products/`
   - Livrable : Formulaire opérationnel
   - Appui : Angue
-- [ ] **S1-13** : Validation des formulaires et gestion des erreurs
+- [x] **S1-13** : Validation des formulaires et gestion des erreurs
   - Côté : Front-end · Dossier : `frontend/src/lib/`
   - Livrable : Messages d'erreur clairs
   - Appui : Angue
