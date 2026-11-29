@@ -4,7 +4,7 @@
 
 | Élément | Service | Déclencheur |
 |---|---|---|
-| Front (React/PWA) | Cloudflare Pages | push sur `main` (production) ou `develop` (préproduction) |
+| Front (React/PWA) | Cloudflare (Workers + static assets) | push sur `main` (production) ou `develop` (préproduction, worker `-staging`) |
 | API (Django) | Render (offre gratuite) | push sur `main`, seulement si la CI GitHub est verte |
 | Base PostgreSQL | Neon (offre gratuite) | — |
 | Images | Cloudinary | — |
@@ -29,16 +29,17 @@ branche perso ──PR──► develop ──PR──► main
 2. Renseigner les variables marquées `sync: false` :
    - `DATABASE_URL` : l'URL Neon
    - `ALLOWED_HOSTS` : `agrielevage-api.onrender.com` (le nom réel du service)
-   - `CORS_ALLOWED_ORIGINS` : `https://<projet>.pages.dev` (plus le domaine final)
+   - `CORS_ALLOWED_ORIGINS` : `https://agrielevage-ambam.<compte>.workers.dev` (plus le domaine final)
    - `CSRF_TRUSTED_ORIGINS` : `https://agrielevage-api.onrender.com`
    - `CLOUDINARY_URL`
    - Plus tard : variables CamPay et SMS de `backend/.env.example`.
 3. `SECRET_KEY` est générée par Render. Les migrations tournent au démarrage.
 4. Créer l'administrateur : onglet Shell de Render (ou en local avec `DATABASE_URL` Neon) : `python manage.py createsuperuser`.
 
-### 3. Cloudflare Pages (front)
-1. Workers & Pages → Create → Pages → « Direct Upload », nommer le projet (ex. `agrielevage-ambam`), branche de production `main`.
-2. Créer un jeton API (permission *Cloudflare Pages : Edit*) et noter l'*Account ID*.
+### 3. Cloudflare (front)
+1. Workers & Pages → Create → « Upload your static files » : nommer le projet `agrielevage-ambam`. L'adresse est `agrielevage-ambam.<compte>.workers.dev`.
+2. Créer un jeton API (modèle « Edit Cloudflare Workers ») et noter l'*Account ID*.
+3. La config est dans `frontend/wrangler.jsonc` (dossier `dist`, routage SPA). Le worker de préproduction (`agrielevage-ambam-staging`) est créé au premier déploiement de `develop`.
 
 ### 4. GitHub (Settings → Environments)
 Créer deux environnements, `production` et `staging`, puis :
