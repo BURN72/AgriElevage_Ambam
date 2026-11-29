@@ -45,7 +45,7 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
   - Côté : Front-end · Dossier : `frontend/src/styles/ et docs/design/`
   - Livrable : Charte graphique
   - Appui : Abba
-- [ ] **S0-10** : Réaliser les wireframes et maquettes
+- [x] **S0-10** : Réaliser les wireframes et maquettes
   - Côté : Front-end · Dossier : `docs/design/`
   - Livrable : Maquettes validées
   - Appui : Abba
