@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { Field } from "../../components/ui/Field";
+import { ProductCard } from "../../components/ui/ProductCard";
 import { EmptyState, ErrorState, Loading } from "../../components/ui/States";
 import { getErrorMessage } from "../../lib/errors";
-import { ProductCard } from "./ProductCard";
 import { useCategories, useProducts } from "./useCatalog";
 
 const SORTS = [
