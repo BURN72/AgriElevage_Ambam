@@ -1,6 +1,9 @@
 // Simulated seller dashboard data for Sprint 2 (S2-07, S2-08).
+// Owned by the demo seller Pascal Ondoua / Ferme Ondoua (see features/auth/demoSeller.js).
 // Replaced by real API calls in S3-12. Shape matches docs/03-architecture.md
 // (GET /seller/dashboard/summary/, /sales/, /low-stock/).
+
+import { DEMO_SELLER_PROFILE, DEMO_SELLER_USER } from "../../auth/demoSeller";
 
 export const PERIODS = [
   { value: "7d", label: "7 jours" },
@@ -89,6 +92,15 @@ export function getMockDashboard(period = "7d") {
   }));
   return {
     period: key,
+    seller: {
+      id: DEMO_SELLER_USER.id,
+      first_name: DEMO_SELLER_USER.first_name,
+      last_name: DEMO_SELLER_USER.last_name,
+      farm_name: DEMO_SELLER_PROFILE.farm_name,
+      location: DEMO_SELLER_PROFILE.location,
+      seller_type: DEMO_SELLER_PROFILE.seller_type,
+      status: DEMO_SELLER_PROFILE.status,
+    },
     summary: data.summary,
     sales: { by_product: data.by_product, by_day: data.by_day },
     low_stock,

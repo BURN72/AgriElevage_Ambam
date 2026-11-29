@@ -12,9 +12,12 @@ function toCsv(rows) {
 
 // Builds a CSV of the current period (semicolon, French-friendly) and downloads it.
 export function downloadDashboardCsv(dashboard) {
-  const { period, summary, sales, low_stock, stock_levels } = dashboard;
+  const { period, seller, summary, sales, low_stock, stock_levels } = dashboard;
   const rows = [
     ["Section", "Libellé", "Valeur"],
+    ["Vendeur", "Exploitation", seller?.farm_name ?? ""],
+    ["Vendeur", "Nom", `${seller?.first_name ?? ""} ${seller?.last_name ?? ""}`.trim()],
+    ["Vendeur", "Localité", seller?.location ?? ""],
     ["Résumé", "Période", period],
     ["Résumé", "Produits actifs", summary.active_products],
     ["Résumé", "Commandes", summary.orders_count],
