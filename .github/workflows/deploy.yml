@@ -45,7 +45,7 @@ jobs:
           wranglerVersion: "4"
           workingDirectory: frontend
           # main -> agrielevage-ambam ; develop -> agrielevage-ambam-staging
-          command: deploy --name ${{ vars.CLOUDFLARE_PROJECT_NAME }}${{ github.ref_name == 'main' && '' || '-staging' }}
+          command: deploy --name ${{ github.ref_name == 'main' && vars.CLOUDFLARE_PROJECT_NAME || format('{0}-staging', vars.CLOUDFLARE_PROJECT_NAME) }}
 
   api:
     name: Vérifier l'API (Render)
