@@ -45,8 +45,9 @@ En haut : logo et accès rapide. En bas : barre fixe de 4 entrées maximum.
 | Acheteur | Accueil · Produits · Commandes · Profil |
 | Vendeur | Accueil · Mes produits · Commandes · Profil |
 
-- Le panier (acheteur) est dans l'en-tête avec le nombre d'articles.
+- Le panier (acheteur) sera dans l'en-tête avec le nombre d'articles (S3-09) ; l'entrée « Commandes » sera ajoutée à la barre avec S3-10.
 - Le tableau de bord vendeur est accessible depuis « Profil » en Sprint 1, puis depuis la barre en Sprint 2.
+- Implémenté en Sprint 1 (S1-08) : visiteur = Accueil · Produits · Connexion ; acheteur = Accueil · Produits · Profil ; vendeur = Accueil · Mes produits · Profil.
 - À partir de 768 px : menu horizontal en haut, plus de barre du bas.
 
 ---
@@ -256,8 +257,8 @@ En haut : logo et accès rapide. En bas : barre fixe de 4 entrées maximum.
 | [ Chantal Mballa           ]     |
 | Téléphone                        |
 | [ 6XX XX XX XX             ]     |
-| Localité                         |
-| [v]                              |
+| E-mail (facultatif)              |
+| [ ______________________   ]     |
 | [ Enregistrer ]                  |
 +----------------------------------+
 | [ Se déconnecter ]               |
@@ -361,6 +362,7 @@ Liste vide : « Vous n'avez pas encore de produit. [ Publier mon premier produit
 - [ ] Connexion par **téléphone** et mot de passe (conforme à EF-01).
 - [ ] Barre de navigation du bas : entrées retenues pour chaque rôle.
 - [ ] Liste des localités proposées (Ambam et alentours ?).
+- [ ] **Localité de l'utilisateur** : EF-04 la prévoit, mais l'entité `User` de `docs/03-architecture.md` n'a pas ce champ (seul `SellerProfile` a une localité). Le profil utilisateur n'affiche donc pas de localité pour l'instant : à trancher avec l'équipe back-end.
 - [ ] Catégories affichées sur l'accueil (cultures, élevage, autres ?).
 - [ ] Pagination par « Charger plus » plutôt que par numéros de page.
 
