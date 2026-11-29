@@ -11,6 +11,8 @@ const CatalogPage = lazy(() => import("../features/catalog/CatalogPage"));
 const ProductDetailPage = lazy(() => import("../features/catalog/ProductDetailPage"));
 const LoginPage = lazy(() => import("../features/auth/LoginPage"));
 const RegisterPage = lazy(() => import("../features/auth/RegisterPage"));
+const ProfilePage = lazy(() => import("../features/auth/ProfilePage"));
+const SellerPublicPage = lazy(() => import("../pages/SellerPublicPage"));
 
 const MyProductsPage = lazy(() => import("../features/seller/products/MyProductsPage"));
 const NewProductPage = lazy(() => import("../features/seller/products/NewProductPage"));
@@ -32,6 +34,11 @@ export const router = createBrowserRouter([
       { path: "/produits/:id", element: lazyPage(ProductDetailPage) },
       { path: "/connexion", element: lazyPage(LoginPage) },
       { path: "/inscription", element: lazyPage(RegisterPage) },
+      { path: "/vendeurs/:id", element: lazyPage(SellerPublicPage) },
+      {
+        element: <RequireRole />,
+        children: [{ path: "/profil", element: lazyPage(ProfilePage) }],
+      },
       {
         element: <RequireRole roles={["seller"]} />,
         children: [
