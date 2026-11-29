@@ -42,6 +42,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
           workingDirectory: frontend
           # main -> agrielevage-ambam ; develop -> agrielevage-ambam-staging
           command: deploy --name ${{ vars.CLOUDFLARE_PROJECT_NAME }}${{ github.ref_name == 'main' && '' || '-staging' }}
