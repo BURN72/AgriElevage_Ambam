@@ -27,7 +27,10 @@ Les petits producteurs et éleveurs d'Ambam subissent des prix imposés par les 
 | [Répartition des tâches](docs/05-repartition-des-taches.md) | Tâches par sprint pour toute l'équipe |
 | [Tâches individuelles](docs/taches/README.md) | Un fichier par membre (front-end et back-end) |
 | [Registre des décisions](docs/06-registre-des-decisions.md) | Choix validés, sources et points restant à confirmer |
-| [Concurrents vérifiés](docs/07-etude-de-marche.md) | Concurrents au Cameroun et différenciation |
+| [Étude de marché](docs/07-etude-de-marche.md) | Personas, concurrents, différenciation, plan terrain |
+| [Product backlog](docs/08-backlog.md) | Vision, user stories, priorités MoSCoW |
+| [Registre des risques](docs/09-registre-des-risques.md) | Risques, mitigations, owners |
+| [Besoins utilisateurs](docs/10-besoins-utilisateurs.md) | Liste des besoins à valider par le client |
 | [Diagramme de classes](docs/diagrammes/diagramme-de-classes.md) | Modèle de données détaillé |
 | [Cas d'utilisation](docs/diagrammes/diagramme-de-cas-d-utilisation.md) | Acteurs et cas d'utilisation (3 diagrammes) |
 | [Versions Word](docs/word/) | Cahier des charges, stack, architecture, répartition, diagrammes |
@@ -106,8 +109,8 @@ Projet réalisé en **Scrum** dans le cadre du cours GSI 712. Le Product Owner e
 
 | Phase | Objectif | Statut |
 |-------|----------|--------|
-| Sprint 0 | Backlog, étude de marché, maquettes, architecture, environnement | 🔄 |
-| Sprint 1 | Comptes et catalogue | ⏳ |
+| Sprint 0 | Backlog, étude de marché, maquettes, architecture, environnement | ✅ |
+| Sprint 1 | Comptes et catalogue | 🔄 |
 | Sprint 2 | Tableau de bord, administration et tests | ⏳ |
 | Sprint 3 | Commande et paiement | ⏳ |
 | Pilote | Test avec des producteurs et acheteurs à Ambam | ⏳ |
