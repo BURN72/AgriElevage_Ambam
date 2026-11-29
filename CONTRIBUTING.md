@@ -57,6 +57,15 @@ Format : `type(ID-tâche): message court à l'impératif`
 | `test:` | Ajout ou modification de tests |
 | `chore:` | Configuration, dépendances |
 
+## Intégration continue
+
+À chaque push / Pull Request, GitHub Actions exécute :
+
+- **back-end** : `ruff check`, `black --check`, `pytest` ;
+- **front-end** : `npm test`, `npm run build`.
+
+Une PR ne doit être fusionnée que si la CI est **verte**.
+
 ## Pull Request
 
 1. Se placer sur sa branche personnelle et y intégrer `develop` (`git merge develop`).

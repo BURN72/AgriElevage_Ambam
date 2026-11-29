@@ -45,7 +45,7 @@ Ce registre ferme les « points d'ombre » du projet. Chaque décision indique s
 4. Règles de l'établissement sur la propriété du projet (D-19).
 5. Avis juridique avant toute commission sur les ventes (D-08).
 
-Ces points sont suivis dans les tâches S0-06 (risques) et S0-08 (services externes).
+Ces points sont suivis dans [09-registre-des-risques.md](09-registre-des-risques.md) (S0-06) et la tâche S0-08 (services externes).
 
 ## 5. Sources consultées
 

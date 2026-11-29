@@ -226,6 +226,8 @@ Le détail des tâches figure dans [05-repartition-des-taches.md](05-repartition
 
 ## 9. Risques
 
+Synthèse. Le suivi détaillé (owners, statuts, actions) est dans [09-registre-des-risques.md](09-registre-des-risques.md).
+
 | Risque | Probabilité | Impact | Mesure |
 |--------|-------------|--------|--------|
 | Accès tardif ou refusé à l'API Mobile Money | Moyenne | Fort | CamPay retenu ; demande de compte de production dès le Sprint 0, développement sur bac à sable, prévoir le paiement à la livraison comme solution de repli |
@@ -276,6 +278,10 @@ Le projet est accepté lorsque :
 - [03-architecture.md](03-architecture.md)
 - [04-requirements.md](04-requirements.md)
 - [05-repartition-des-taches.md](05-repartition-des-taches.md)
+- [07-etude-de-marche.md](07-etude-de-marche.md)
+- [08-backlog.md](08-backlog.md)
+- [09-registre-des-risques.md](09-registre-des-risques.md)
+- [10-besoins-utilisateurs.md](10-besoins-utilisateurs.md)
 - [taches/README.md](taches/README.md)
 - [06-registre-des-decisions.md](06-registre-des-decisions.md)
 - [07-etude-de-marche.md](07-etude-de-marche.md)
