@@ -1,11 +1,17 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Button } from "../../components/ui/Button";
 import { ErrorState, Loading } from "../../components/ui/States";
+import { useAuth } from "../auth/AuthContext";
+import { ReportProductModal } from "../admin/ReportProductModal";
 import { getErrorMessage } from "../../lib/errors";
 import { formatFcfa, unitLabel } from "../../lib/format";
 import { useProduct } from "./useCatalog";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const [reportOpen, setReportOpen] = useState(false);
   const { data: product, isPending, isError, error, refetch } = useProduct(id);
 
   if (isPending) return <Loading />;
@@ -20,7 +26,12 @@ export default function ProductDetailPage() {
       {product.images?.length > 0 ? (
         <div className="flex snap-x gap-2 overflow-x-auto">
           {product.images.map((img, index) => (
-            <img key={img.id ?? index} src={img.image} alt={`${product.name}, photo ${index + 1}`} className="aspect-[4/3] w-4/5 shrink-0 snap-center rounded-card object-cover md:w-1/2" />
+            <img
+              key={img.id ?? index}
+              src={img.image}
+              alt={`${product.name}, photo ${index + 1}`}
+              className="aspect-[4/3] w-4/5 shrink-0 snap-center rounded-card object-cover md:w-1/2"
+            />
           ))}
         </div>
       ) : (
@@ -43,6 +54,12 @@ export default function ProductDetailPage() {
           </Link>
         </p>
       )}
+      {user && (
+        <Button variant="secondary" onClick={() => setReportOpen(true)}>
+          Signaler ce produit
+        </Button>
+      )}
+      <ReportProductModal open={reportOpen} productId={product.id} onClose={() => setReportOpen(false)} />
     </article>
   );
 }

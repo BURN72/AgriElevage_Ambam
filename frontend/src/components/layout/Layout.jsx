@@ -2,6 +2,8 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../features/auth/AuthContext";
 import { Logo } from "../ui/Logo";
 import { BottomNav } from "./BottomNav";
+import { InstallPrompt } from "../pwa/InstallPrompt";
+import { OfflineBanner } from "../pwa/OfflineBanner";
 import { getNavItems } from "./navItems";
 
 const linkClass = "inline-flex min-h-11 items-center px-3 font-medium";
@@ -12,6 +14,8 @@ export function Layout() {
   const items = getNavItems(user);
   return (
     <div className="flex min-h-screen flex-col">
+      <OfflineBanner />
+      <InstallPrompt />
       <header className="border-b border-line bg-canvas">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-1 px-2">
           <Link to="/" className="inline-flex min-h-14 items-center px-1" aria-label="AgriElevage Ambam, accueil">
