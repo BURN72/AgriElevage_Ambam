@@ -87,19 +87,19 @@ _Objectif : le vendeur suit son activité, l'administrateur contrôle la platefo
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S2-01** : API du tableau de bord vendeur (stock, ventes)
+- [x] **S2-01** : API du tableau de bord vendeur (stock, ventes)
   - Côté : Back-end · Dossier : `backend/apps/dashboard/`
   - Livrable : Endpoints statistiques
   - Appui : Nzemkam
-- [ ] **S2-02** : Alertes de stock bas
+- [x] **S2-02** : Alertes de stock bas
   - Côté : Back-end · Dossier : `backend/apps/dashboard/ et backend/apps/notifications/`
   - Livrable : Notifications de stock
   - Appui : Nzemkam
-- [ ] **S2-03** : Export des ventes (CSV ou PDF)
+- [x] **S2-03** : Export des ventes (CSV ou PDF)
   - Côté : Back-end · Dossier : `backend/apps/dashboard/`
   - Livrable : Export téléchargeable
   - Appui : —
-- [ ] **S2-12** : Tests unitaires et d'intégration du back-end
+- [x] **S2-12** : Tests unitaires et d'intégration du back-end
   - Côté : Back-end · Dossier : `backend/apps/*/tests/`
   - Livrable : Suite de tests automatisés
   - Appui : Mengue
