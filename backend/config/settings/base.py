@@ -34,10 +34,17 @@ INSTALLED_APPS = [
     "django_filters",
     "corsheaders",
     "drf_spectacular",
-    # Applications locales
+    # Applications locales (ordre : dépendances avant les consommateurs)
     "apps.common",
     "apps.accounts",
     "apps.catalog",
+    "apps.orders",
+    "apps.payments",
+    "apps.deliveries",
+    "apps.reviews",
+    "apps.notifications",
+    "apps.dashboard",
+    "apps.moderation",
 ]
 
 MIDDLEWARE = [
