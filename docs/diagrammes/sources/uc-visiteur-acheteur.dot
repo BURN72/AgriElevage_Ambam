@@ -1,0 +1,47 @@
+digraph G {
+rankdir=LR; splines=true; nodesep=0.3; ranksep=2.2; newrank=true; bgcolor="white";
+labelloc=t; label="Cas d'utilisation : visiteur et acheteur"; fontsize=18; fontname="Helvetica-Bold";
+node [fontname="Helvetica"]; edge [fontname="Helvetica", fontsize=10];
+v [shape=none, imagescale=true, width=0.55, height=0.85, fixedsize=true, image="acteur.png", label="", xlabel="Visiteur", fontsize=13];
+a [shape=none, imagescale=true, width=0.55, height=0.85, fixedsize=true, image="acteur.png", label="", xlabel="Acheteur", fontsize=13];
+pay [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#5A5A5A", penwidth=1.6, fontsize=12, margin="0.25,0.15", label=<«system»<BR/><B>CamPay (Mobile Money)</B>>];
+sms [shape=box, style="rounded,filled", fillcolor="#F2F2F2", color="#5A5A5A", penwidth=1.6, fontsize=12, margin="0.25,0.15", label=<«system»<BR/><B>Service SMS Orange</B>>];
+subgraph cluster_sys { label="Système AgriElevage Ambam"; fontsize=14; style="rounded"; color="#1F5C3A"; penwidth=2;
+u1 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Consulter le catalogue"];
+u2 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Rechercher et filtrer"];
+u3 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Consulter une fiche produit\net le profil du vendeur"];
+u4 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Créer un compte"];
+u5 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Se connecter"];
+u6 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Gérer le panier"];
+u7 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Passer une commande"];
+u8 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Choisir retrait ou livraison"];
+u9 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Payer par Mobile Money"];
+u10 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Choisir le paiement\nà la livraison"];
+u11 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Suivre ses commandes"];
+u12 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Annuler une commande"];
+u13 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Noter un vendeur"];
+u14 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Signaler une annonce\nou un vendeur"];
+u15 [shape=ellipse, style=filled, fillcolor="#E8F3EC", color="#1F5C3A", fontsize=11, label="Télécharger un reçu"];
+}
+{rank=same; u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15;}
+v -> u1 [dir=none, color="#444444"];
+v -> u3 [dir=none, color="#444444"];
+v -> u4 [dir=none, color="#444444"];
+a -> u5 [dir=none, color="#444444"];
+a -> u6 [dir=none, color="#444444"];
+a -> u7 [dir=none, color="#444444"];
+a -> u11 [dir=none, color="#444444"];
+a -> u12 [dir=none, color="#444444"];
+a -> u13 [dir=none, color="#444444"];
+a -> u14 [dir=none, color="#444444"];
+a -> u15 [dir=none, color="#444444"];
+u9 -> pay [dir=none, color="#444444"];
+u7 -> sms [dir=none, color="#444444"];
+u11 -> sms [dir=none, color="#444444"];
+u7 -> u8 [style=dashed, label="«include»", arrowhead=open, constraint=false];
+u7 -> u6 [style=dashed, label="«include»", arrowhead=open, constraint=false];
+u2 -> u1 [style=dashed, label="«extend»", arrowhead=open, constraint=false];
+u9 -> u7 [style=dashed, label="«extend»", arrowhead=open, constraint=false];
+u10 -> u7 [style=dashed, label="«extend»", arrowhead=open, constraint=false];
+a -> v [arrowhead=empty, color="#1F5C3A", penwidth=1.5, constraint=false];
+}

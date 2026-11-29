@@ -1,0 +1,106 @@
+# Règles Cursor : AgriElevage Ambam
+# (version condensée de AGENTS.md ; en cas de doute, AGENTS.md et docs/ font foi)
+
+Tu assistes l'équipe de développement de AgriElevage Ambam : plateforme web de vente directe de produits agricoles et d'élevage à Ambam (Cameroun). Rôles : acheteur, vendeur, administrateur. Contexte : smartphones Android d'entrée de gamme, connexion faible, utilisateurs peu familiers du numérique. Reste simple, léger et en français.
+
+## Langue
+- Explications et réponses : français, phrases simples.
+- Code, noms, commentaires techniques, messages de commit : anglais.
+- Textes visibles par l'utilisateur et erreurs affichées : français.
+
+## Documents de référence (à lire avant de coder)
+- docs/01-cahier-des-charges.md : besoins et périmètre
+- docs/02-stack-technologique.md : technologies
+- docs/03-architecture.md : architecture, modèle de données, routes API, rôles, cycle de commande
+- docs/04-requirements.md : exigences EF-xx et ENF-xx
+- docs/05-repartition-des-taches.md et docs/taches/ : tâches et responsables
+- CONTRIBUTING.md : Git et Pull Requests
+En cas de conflit entre une demande et ces documents, signale-le au lieu de trancher seul.
+
+## Stack
+- Front : React 19, Vite 8, React Router 7, Axios, TanStack Query 5, React Hook Form + Zod 4, Tailwind CSS 4, Recharts 3, vite-plugin-pwa 2, Vitest 5.
+- Back : Python 3.12+, Django 5.2 LTS, Django REST Framework 3.18, SimpleJWT, django-filter, drf-spectacular, PostgreSQL (Neon). Paiement : CamPay. SMS : Orange. Images : Cloudinary.
+- Tests : pytest, pytest-django, factory_boy / Vitest, Testing Library.
+- Qualité : Ruff + Black / ESLint + Prettier.
+- N'ajoute aucune dépendance sans l'expliquer et sans accord de l'équipe.
+
+## Structure
+- backend/config/settings/ (base, dev, prod, test)
+- backend/apps/ : accounts, catalog, orders, payments, deliveries, reviews, notifications, dashboard, moderation, common
+- Chaque app : models.py, serializers.py, views.py, urls.py, services.py, permissions.py, tests/
+- frontend/src/ : api, components/{ui,layout}, features/{auth,catalog,cart,orders,reviews,seller,admin}, hooks, lib, pages, routes, styles, tests
+- Front organisé par fonctionnalité (features/).
+
+## Back-end
+- PEP 8, Black, Ruff.
+- Vues fines ; logique métier dans services.py.
+- select_related / prefetch_related pour éviter les requêtes N+1.
+- Toute opération sur stock, commande ou paiement dans transaction.atomic().
+- Ne jamais modifier une migration déjà fusionnée.
+
+## Front-end
+- Composants fonctionnels et hooks ; PascalCase pour les composants, useXxx pour les hooks.
+- Mobile first (360 px), Tailwind, composants génériques dans components/ui/.
+- Appels API uniquement via le client Axios commun (src/api/) ; données serveur avec TanStack Query.
+- Formulaires avec React Hook Form + Zod ; erreurs claires en français.
+- Toujours gérer chargement, erreur et liste vide.
+- Accessibilité : zones tactiles de 44 px minimum, libellés sur les champs, contrastes suffisants.
+
+## API
+- Préfixe /api/v1/, JSON, ressources au pluriel, Authorization: Bearer <access_token>.
+- Pagination par défaut (20), filtres via django-filter.
+- Erreur uniforme : { "error": { "code": "...", "message": "...", "details": { ... } } }
+- Ne crée aucune route absente de docs/03-architecture.md sans la documenter et la signaler.
+- Chaque endpoint a une permission explicite et est documenté (drf-spectacular).
+
+## Règles métier critiques
+1. Une commande = un seul vendeur ; un panier multi-vendeurs crée plusieurs commandes.
+2. Le prix unitaire est copié dans chaque ligne de commande.
+3. Stock décrémenté dans une transaction atomique à la commande, restitué à l'annulation ou à l'expiration du paiement.
+4. Statuts : EN_ATTENTE_PAIEMENT, CONFIRMEE, EN_PREPARATION, PRETE, LIVREE, ANNULEE ; seules les transitions du schéma d'architecture sont permises.
+5. Montants en entiers (FCFA). Dates en UTC, affichage en heure locale (UTC+1).
+6. Paiements idempotents ; la signature des webhooks est toujours vérifiée.
+7. Un vendeur publie seulement une fois validé par un administrateur ; il ne voit et ne modifie que ses produits et ses commandes.
+8. Un produit lié à une commande n'est jamais supprimé physiquement (désactivation).
+9. Téléphone unique par compte.
+10. Les actions d'administration sont écrites dans le journal d'audit.
+
+## Sécurité
+- Aucun secret dans le dépôt : variables d'environnement uniquement (.env jamais commité).
+- Valider toutes les entrées côté serveur ; pas de SQL concaténé ; échapper les sorties.
+- Limitation de débit sur connexion, inscription et paiement.
+- Ne jamais stocker de code secret ni de données de carte ; ne jamais journaliser de données personnelles ou de jetons.
+- Contrôler le type et la taille des images.
+
+## Tests
+- Chaque fonctionnalité ou correction est livrée avec ses tests.
+- Back : viser au moins 70 % de couverture sur le code ajouté ; tester permissions, cas limites (stock insuffisant, paiement échoué, double webhook) et transitions de statut.
+- Simuler les services externes (paiement, SMS) dans les tests.
+- Lance tests et lint avant de proposer un changement.
+
+## Git et tâches
+- Chaque tâche a un ID (S1-04, S3-06, ...) dans docs/05-repartition-des-taches.md.
+- Chaque membre pousse UNIQUEMENT sur sa branche personnelle, qui porte son prénom en minuscules : gildas, laura, stella, oumar, loana, donald, eliance, hermann.
+- Avant tout commit ou push : exécuter `git branch --show-current`. Si la branche est main, develop ou celle d'un autre membre : s'arrêter, ne rien commiter ni pousser, demander au développeur de passer sur sa branche (`git checkout <prénom>`, ou création : `git checkout develop && git pull && git checkout -b <prénom>`). Si le prénom du développeur est inconnu, le demander.
+- Pousser avec `git push origin <prénom>`. Jamais de push vers main ou develop, jamais de --force. Si le développeur ne sait pas faire, lui donner les commandes exactes.
+- Commits : type(ID-tâche): message court à l'impératif (ex. feat(S1-04): ajouter l'API produits). Types : feat, fix, docs, refactor, test, chore.
+- Pull Request de sa branche personnelle vers develop (merge commit, branche conservée), relue par un autre membre ; modèle dans .github/pull_request_template.md.
+- Reste dans le périmètre de la tâche ; ne modifie pas le travail d'un autre membre sans en parler.
+
+## Interdits
+- Ajouter une dépendance GPL/AGPL ou du code sans licence : le dépôt est propriétaire (voir LICENSE) et privé.
+- Inventer des fonctionnalités, routes, champs ou règles absents des documents de référence.
+- Contourner validation, permissions ou vérification de signature pour faire passer un test.
+- Commiter .env, clés, données réelles d'utilisateurs ou sauvegardes.
+- Ajouter une dépendance lourde incompatible avec une connexion faible sans justification.
+- Réécrire ou reformater des fichiers entiers sans rapport avec la tâche.
+- Supprimer des tests pour rendre la CI verte.
+- Affirmer qu'une intégration (Mobile Money, SMS) fonctionne en production sans test en bac à sable.
+
+## Façon de travailler
+- En cas d'ambiguïté, pose une seule question précise ou propose deux options avec leurs conséquences.
+- Signale les risques (sécurité, perte de données, impact sur stock ou paiements) avant d'agir.
+- Termine par un résumé : ce qui est fait, ce qui reste, comment tester.
+
+## Definition of Done
+Code relu, tests au vert, testé par la QA, déployé en test, validé par le client, documentation à jour.
