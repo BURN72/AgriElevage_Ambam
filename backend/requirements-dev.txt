@@ -2,6 +2,6 @@
 pytest>=8.4
 pytest-django>=4.11
 factory-boy>=3.3
-coverage>=7.10
+coverage>=7.17.5
 ruff>=0.12
 black>=25
