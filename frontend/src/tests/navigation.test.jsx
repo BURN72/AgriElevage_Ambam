@@ -40,6 +40,10 @@ describe("getNavItems", () => {
     expect(labels({ role: "seller" })).toEqual(["Accueil", "Tableau", "Produits", "Profil"]);
   });
 
+  it("gives admins moderation pages and profile", () => {
+    expect(labels({ role: "admin" })).toEqual(["Vendeurs", "Signalements", "Journal", "Profil"]);
+  });
+
   it("never exceeds four entries (wireframes)", () => {
     ["buyer", "seller", "admin"].forEach((role) => expect(getNavItems({ role }).length).toBeLessThanOrEqual(4));
   });

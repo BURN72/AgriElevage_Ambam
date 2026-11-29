@@ -48,9 +48,9 @@ _Objectif : poser les bases (backlog, étude de marché, maquettes, architecture
 
 #### 🤝 Vous êtes en appui
 
-- [ ] **S0-09** : Définir la charte graphique et les composants de base
+- [x] **S0-09** : Définir la charte graphique et les composants de base
   - Responsable : Angue · Côté : Front-end · Livrable : Charte graphique
-- [ ] **S0-10** : Réaliser les wireframes et maquettes
+- [x] **S0-10** : Réaliser les wireframes et maquettes
   - Responsable : Angue · Côté : Front-end · Livrable : Maquettes validées
 
 ### Sprint 1 : Comptes et catalogue
@@ -78,11 +78,11 @@ _Objectif : un utilisateur peut s'inscrire et se connecter, et un vendeur peut p
 
 #### 🤝 Vous êtes en appui
 
-- [ ] **S1-07** : Composants d'interface réutilisables (boutons, cartes produit, formulaires)
+- [x] **S1-07** : Composants d'interface réutilisables (boutons, cartes produit, formulaires)
   - Responsable : Angue · Côté : Front-end · Livrable : Bibliothèque de composants
-- [ ] **S1-08** : Page d'accueil, navigation et menu mobile
+- [x] **S1-08** : Page d'accueil, navigation et menu mobile
   - Responsable : Angue · Côté : Front-end · Livrable : Accueil responsive
-- [ ] **S1-09** : Pages de profil vendeur et acheteur (interface)
+- [x] **S1-09** : Pages de profil vendeur et acheteur (interface)
   - Responsable : Angue · Côté : Front-end · Livrable : Pages de profil
 
 ### Sprint 2 : Tableau de bord, administration et tests
@@ -91,20 +91,20 @@ _Objectif : le vendeur suit son activité, l'administrateur contrôle la platefo
 
 #### ✅ Vous êtes responsable
 
-- [ ] **S2-09** : Interface d'administration et de signalement
+- [x] **S2-09** : Interface d'administration et de signalement
   - Côté : Front-end · Dossier : `frontend/src/features/admin/`
   - Livrable : Pages admin
   - Appui : Angue
-- [ ] **S2-10** : PWA : manifeste, mise en cache et mode hors ligne de base
+- [x] **S2-10** : PWA : manifeste, mise en cache et mode hors ligne de base
   - Côté : Front-end · Dossier : `frontend/ (vite.config, public/, service worker)`
   - Livrable : Application installable
   - Appui : Angue
 
 #### 🤝 Vous êtes en appui
 
-- [ ] **S2-07** : Interface du tableau de bord vendeur
+- [x] **S2-07** : Interface du tableau de bord vendeur
   - Responsable : Angue · Côté : Front-end · Livrable : Page tableau de bord
-- [ ] **S2-08** : Graphiques de suivi (ventes par produit, niveau de stock)
+- [x] **S2-08** : Graphiques de suivi (ventes par produit, niveau de stock)
   - Responsable : Angue · Côté : Front-end · Livrable : Graphiques intégrés
 
 > ⚠️ **Point d'attention** : les commandes n'existent qu'au Sprint 3. Le tableau de bord du Sprint 2 s'appuiera donc sur des données de ventes simulées (jeu de données de test), à remplacer par les vraies données au Sprint 3.
